@@ -94,24 +94,22 @@ const categoryLabels: Record<NodeCategory, string> = {
                 <div *ngFor="let item of informationSection.items"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
               </dl>
             </section>
-            <ng-container *ngIf="viewMode === 'mind'; else profileRelations">
+            <div class="portrait-overview" *ngIf="viewMode === 'mind'; else profileRelations">
               <section id="portrait-relations" class="portrait-section" *ngIf="relatedEdges(node.id) as relations">
                 <h3>Relations directes</h3>
                 <p *ngIf="!relations.length">Aucune relation directe.</p>
-                <div class="portrait-grid" *ngIf="relations.length">
-                  <button class="portrait-link" *ngFor="let edge of relations" type="button" (click)="openPortraitRelation(edge, node)">
-                    <span><strong>{{ relatedNodeLabel(edge, node.id) }}</strong><small>{{ edge.label }}</small></span><b aria-hidden="true">→</b>
-                  </button>
-                </div>
+                <button class="portrait-link" *ngFor="let edge of relations" type="button" (click)="openPortraitRelation(edge, node)">
+                  <span><strong>{{ relatedNodeLabel(edge, node.id) }}</strong><small>{{ edge.label }}</small></span><b aria-hidden="true">→</b>
+                </button>
               </section>
               <section id="portrait-positions" class="portrait-section">
-                <h3>Prises de position personnelles</h3>
+                <h3>Prises de position</h3>
                 <p *ngIf="!node.personalPositions?.length">Aucune prise de position renseignée.</p>
                 <ul *ngIf="node.personalPositions?.length">
                   <li *ngFor="let position of node.personalPositions">{{ position }}</li>
                 </ul>
               </section>
-            </ng-container>
+            </div>
             <ng-template #profileRelations>
             <section class="detail-section" *ngIf="relatedEdges(node.id) as relations">
               <div class="section-heading"><h3>Relations directes</h3><span>{{ relations.length }}</span></div>

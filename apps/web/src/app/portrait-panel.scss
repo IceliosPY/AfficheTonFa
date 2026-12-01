@@ -1,17 +1,19 @@
-.portrait-section { padding-block: 16px; }
-.portrait-section + .portrait-section { border-top: 1px solid #d0c6b7; }
+.portrait-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-block: 16px;
+}
+.portrait-section { min-width: 0; overflow-wrap: anywhere; }
+.portrait-section + .portrait-section { border-inline-start: 1px solid #d0c6b7; padding-inline-start: 12px; }
 .portrait-section h3 { margin: 0 0 9px; color: #413b34; font: 700 13px system-ui, sans-serif; }
 .portrait-section p, .portrait-section ul { margin: 0; color: #5f584d; font: 13px/1.5 system-ui, sans-serif; }
 .portrait-section ul { padding-inline-start: 18px; }
 .portrait-section li { white-space: pre-wrap; overflow-wrap: anywhere; }
 .portrait-section li + li { margin-block-start: 8px; }
 
-.portrait-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-  column-gap: 12px;
-}
 .portrait-link {
+  width: 100%;
   min-height: 48px;
   display: flex;
   align-items: flex-start;
