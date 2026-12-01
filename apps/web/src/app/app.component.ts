@@ -50,7 +50,7 @@ const categoryLabels: Record<NodeCategory, string> = {
         <div class="notice"><span>CARTE PERSONNELLE</span><p>Les fiches et relations reflètent la ligne éditoriale de cette page.</p></div>
       </aside>
 
-      <main class="workspace">
+      <main class="workspace" [class.map-with-details]="viewMode === 'mind' && (selectedNode || selectedEdge)">
         <div class="board-meta">
           <span>TABLEAU 01 / {{ graph?.nodes?.length || 0 }} FICHES</span>
           <span class="live">● CARTE PERSONNELLE EN ÉVOLUTION</span>
@@ -62,8 +62,48 @@ const categoryLabels: Record<NodeCategory, string> = {
             <span [attr.data-category]="node.category">{{ categoryLabels[node.category] }}</span><h2>{{ node.label }}</h2><p *ngIf="node.description">{{ node.description }}</p>
           </div>
         </section>
-        <div class="controls-hint" *ngIf="viewMode === 'mind'">glisser pour se déplacer · cliquer sur un cercle pour suivre ses liens</div>
+        <div class="controls-hint" *ngIf="viewMode === 'mind' && !selectedNode && !selectedEdge">glisser pour se déplacer · cliquer sur un portrait pour suivre ses liens</div>
         <div class="controls-hint" *ngIf="viewMode === 'board'"><kbd>⇧</kbd> + glisser une fiche · molette pour zoomer · flèches au clavier</div>
+
+        <aside class="detail-panel" [class.open]="selectedNode || selectedEdge" [class.map-details]="viewMode === 'mind'" aria-live="polite">
+          <div class="detail-toolbar"><span>{{ selectedEdge ? 'RELATION' : (viewMode === 'mind' ? selectedNode?.label : 'FICHE') }}</span><button class="close" type="button" (click)="closeDetails()" aria-label="Fermer le panneau">×</button></div>
+          <div class="detail-content">
+          <ng-container *ngIf="selectedNode as node">
+            <header class="detail-hero" *ngIf="viewMode !== 'mind'">
+              <div class="detail-hero-layout">
+                <div class="detail-hero-copy">
+                  <span class="detail-type" [attr.data-category]="node.category">{{ categoryLabels[node.category] }}</span>
+                  <h2>{{ node.label }}</h2>
+                </div>
+                <figure class="detail-portrait" *ngIf="node.imageUrl" [attr.data-category]="node.category">
+                  <img [src]="node.imageUrl" [alt]="node.category === 'organization' ? 'Logo de ' + node.label : 'Portrait de ' + node.label">
+                </figure>
+              </div>
+            </header>
+            <section class="detail-section" *ngIf="viewMode !== 'mind' && node.description">
+              <div class="section-heading"><h3>Description</h3></div>
+              <p>{{ node.description }}</p>
+            </section>
+            <section class="detail-section information-section" *ngFor="let informationSection of (viewMode === 'mind' ? [] : node.informationSections)">
+              <div class="section-heading"><h3>{{ informationSection.title }}</h3></div>
+              <dl class="information-list">
+                <div *ngFor="let item of informationSection.items"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
+              </dl>
+            </section>
+            <section class="detail-section" *ngIf="relatedEdges(node.id) as relations">
+              <div class="section-heading"><h3>Relations directes</h3><span>{{ relations.length }}</span></div>
+              <p *ngIf="!relations.length">Aucune relation directe.</p>
+              <button class="relation" *ngFor="let edge of relations" type="button" (click)="selectEdge(edge)"><span><small>{{ relatedNodeLabel(edge, node.id) }}</small><strong>{{ edge.label }}</strong></span><b>→</b></button>
+            </section>
+          </ng-container>
+          <ng-container *ngIf="selectedEdge as edge">
+            <header class="detail-hero">
+              <span class="detail-type relation-tag">RELATION · {{ edge.type }}</span><h2>{{ edge.label }}</h2><p class="lead">{{ edge.description }}</p>
+            </header>
+            <div class="relation-route"><span>{{ nodeLabel(edge.source) }}</span><i>→</i><span>{{ nodeLabel(edge.target) }}</span></div>
+          </ng-container>
+          </div>
+        </aside>
       </main>
 
       <div class="settings-backdrop" *ngIf="settingsOpen" (click)="settingsOpen = false"></div>
@@ -106,44 +146,6 @@ const categoryLabels: Record<NodeCategory, string> = {
         </div>
       </aside>
 
-      <aside class="detail-panel" [class.open]="selectedNode || selectedEdge" aria-live="polite">
-        <div class="detail-toolbar"><span>{{ selectedEdge ? 'RELATION' : 'FICHE' }}</span><button class="close" type="button" (click)="closeDetails()" aria-label="Fermer le panneau">×</button></div>
-        <div class="detail-content">
-        <ng-container *ngIf="selectedNode as node">
-          <header class="detail-hero">
-            <div class="detail-hero-layout">
-              <div class="detail-hero-copy">
-                <span class="detail-type" [attr.data-category]="node.category">{{ categoryLabels[node.category] }}</span>
-                <h2>{{ node.label }}</h2>
-              </div>
-              <figure class="detail-portrait" *ngIf="node.imageUrl" [attr.data-category]="node.category">
-                <img [src]="node.imageUrl" [alt]="node.category === 'organization' ? 'Logo de ' + node.label : 'Portrait de ' + node.label">
-              </figure>
-            </div>
-          </header>
-          <section class="detail-section" *ngIf="node.description">
-            <div class="section-heading"><h3>Description</h3></div>
-            <p>{{ node.description }}</p>
-          </section>
-          <section class="detail-section information-section" *ngFor="let informationSection of node.informationSections">
-            <div class="section-heading"><h3>{{ informationSection.title }}</h3></div>
-            <dl class="information-list">
-              <div *ngFor="let item of informationSection.items"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
-            </dl>
-          </section>
-          <section class="detail-section" *ngIf="relatedEdges(node.id).length">
-            <div class="section-heading"><h3>Relations directes</h3><span>{{ relatedEdges(node.id).length }}</span></div>
-            <button class="relation" *ngFor="let edge of relatedEdges(node.id)" type="button" (click)="selectEdge(edge)"><span><small>{{ relatedNodeLabel(edge, node.id) }}</small><strong>{{ edge.label }}</strong></span><b>→</b></button>
-          </section>
-        </ng-container>
-        <ng-container *ngIf="selectedEdge as edge">
-          <header class="detail-hero">
-            <span class="detail-type relation-tag">RELATION · {{ edge.type }}</span><h2>{{ edge.label }}</h2><p class="lead">{{ edge.description }}</p>
-          </header>
-          <div class="relation-route"><span>{{ nodeLabel(edge.source) }}</span><i>→</i><span>{{ nodeLabel(edge.target) }}</span></div>
-        </ng-container>
-        </div>
-      </aside>
 
       <footer class="site-footer">
         <div class="site-footer-inner">

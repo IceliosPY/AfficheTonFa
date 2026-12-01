@@ -23,36 +23,33 @@ const categoryTextColors: Record<NodeCategory, string> = {
   template: `
     <div #host class="mind-host">
       <canvas #canvas aria-label="Graphe 3D interactif des relations"></canvas>
-      <div #nodeVisuals class="node-visuals" aria-hidden="true"></div>
-      <div #label class="node-label" aria-hidden="true"></div>
+      <div #nodeVisuals class="node-visuals" aria-label="Portraits du graphe"></div>
       <div #zoomLabels class="zoom-labels" aria-hidden="true"></div>
       <div class="loading" *ngIf="!graph">Organisation du réseau…</div>
       <div class="map-tools" aria-label="Contrôles du graphe 3D">
         <button type="button" (click)="zoomBy(1.22)" aria-label="Zoomer">+</button>
         <button type="button" (click)="zoomBy(1 / 1.22)" aria-label="Dézoomer">−</button>
-        <button *ngIf="focusedNode() as node" type="button" class="open-node" (click)="nodeSelected.emit(node)" [attr.aria-label]="'Ouvrir la fiche de ' + node.label">Fiche</button>
         <button type="button" (click)="resetView()" [attr.aria-keyshortcuts]="focusedNode() ? 'Escape' : null">{{ focusedNode() ? 'Vue globale' : 'Centrer' }}</button>
       </div>
     </div>
   `,
   styles: [`
-    :host,.mind-host{display:block;width:100%;height:100%;min-height:300px;position:relative;overflow:hidden;background:#211238}
+    :host,.mind-host{display:block;width:100%;height:100%;position:relative;overflow:hidden;background:#211238}
     canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
     canvas:active{cursor:grabbing}
     .node-visuals{position:absolute;z-index:2;inset:0;overflow:hidden;pointer-events:none}
-    .node-label{position:absolute;z-index:4;display:none;pointer-events:none;translate:10px -50%;padding:4px 7px;background:#1b102ee8;border:1px solid #ff559653;color:#ffe1ed;font:600 11px ui-sans-serif,system-ui,sans-serif;white-space:nowrap}
     .zoom-labels{position:absolute;z-index:3;inset:0;overflow:hidden;pointer-events:none}
     .loading{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:.75rem 1rem;background:#1b102ee8;border:1px solid #ff4b9138;color:#f5dae5;font-size:12px}
     .map-tools{position:absolute;z-index:5;right:16px;bottom:16px;display:flex;background:#1b102ed9;border:1px solid #ff4b912e}
     .map-tools button{min-width:44px;height:44px;border:0;border-right:1px solid #ff4b9124;background:transparent;color:#c99bb4;font:600 12px ui-monospace,monospace;cursor:pointer}
-    .map-tools button.open-node,.map-tools button:last-child{padding:0 14px}.map-tools button:last-child{border-right:0}.map-tools button:hover{color:#fff;background:#ff4b9114}.map-tools button:focus-visible{outline:2px solid #ff78aa;outline-offset:-3px}
+    .map-tools button:last-child{padding:0 14px;border-right:0}.map-tools button:hover{color:#fff;background:#ff4b9114}
+    .map-tools button:focus-visible{outline:2px solid #ff78aa;outline-offset:-3px}
   `],
 })
 export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('host', { static: true }) host!: ElementRef<HTMLElement>;
   @ViewChild('canvas', { static: true }) canvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('nodeVisuals', { static: true }) nodeVisuals!: ElementRef<HTMLElement>;
-  @ViewChild('label', { static: true }) label!: ElementRef<HTMLElement>;
   @ViewChild('zoomLabels', { static: true }) zoomLabels!: ElementRef<HTMLElement>;
   @Input() graph?: InvestigationGraph;
   @Input() filters: BoardFilters = {};
@@ -75,14 +72,13 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private animationFrame = 0;
   private initialized = false;
   private layout?: ReturnType<typeof calculateMindMapLayout>;
-  private nodeIds: string[] = [];
   private edgeIds: string[] = [];
   private nodePositions = new Map<string, Vector3>();
   private defaultCamera = new Vector3(7, 5, 12);
   private defaultTarget = new Vector3();
   private defaultDistance = 14;
   private cameraTransition?: { from: Vector3; to: Vector3; targetFrom: Vector3; targetTo: Vector3; startedAt: number };
-  private readonly nodeVisualElements = new Map<string, HTMLDivElement>();
+  private readonly nodeVisualElements = new Map<string, HTMLButtonElement>();
   private readonly zoomLabelElements = new Map<string, HTMLElement>();
   private readonly pointTexture = this.createPointTexture();
 
@@ -94,10 +90,10 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.controls = new OrbitControls(this.camera, this.canvas.nativeElement);
     this.controls.enableDamping = true; this.controls.dampingFactor = .065; this.controls.enableRotate = true;
     this.controls.minPolarAngle = 0; this.controls.maxPolarAngle = Math.PI;
-    this.raycaster.params.Points = { threshold: 1.15 }; this.raycaster.params.Line = { threshold: .3 };
+    this.raycaster.params.Line = { threshold: .3 };
     this.canvas.nativeElement.addEventListener('pointermove', this.onPointerMove);
-    this.canvas.nativeElement.addEventListener('pointerleave', this.onPointerLeave);
     this.canvas.nativeElement.addEventListener('click', this.onClick);
+    this.nodeVisuals.nativeElement.addEventListener('wheel', this.onPortraitWheel, { passive: false });
     this.resizeObserver = new ResizeObserver(() => this.resize()); this.resizeObserver.observe(this.host.nativeElement);
     this.initialized = true; this.resize(); this.rebuildGraph(); this.animate();
   }
@@ -110,8 +106,8 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   ngOnDestroy(): void {
     this.initialized = false; cancelAnimationFrame(this.animationFrame); this.resizeObserver?.disconnect();
     this.canvas.nativeElement.removeEventListener('pointermove', this.onPointerMove);
-    this.canvas.nativeElement.removeEventListener('pointerleave', this.onPointerLeave);
     this.canvas.nativeElement.removeEventListener('click', this.onClick);
+    this.nodeVisuals.nativeElement.removeEventListener('wheel', this.onPortraitWheel);
     this.controls?.dispose(); this.clearGraph(); this.renderer?.dispose(); this.pointTexture.dispose();
   }
 
@@ -157,6 +153,9 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private rebuildGraph(fitView = true): void {
+    const activePortraitId = this.nodeVisuals.nativeElement.contains(document.activeElement)
+      ? document.activeElement?.getAttribute('data-node-id')
+      : null;
     this.clearGraph(); const graph = this.graph; if (!graph || !this.renderer || !this.controls) return;
     const layout = this.layout ??= calculateMindMapLayout(graph.nodes, graph.edges);
     const filteredNodes = graph.nodes.filter((node) => this.nodeVisible(node));
@@ -188,8 +187,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     }));
     this.nodePositions = new Map([...positions].filter(([id]) => visibleIds.has(id)));
 
-    this.nodeIds = visibleNodes.map((node) => node.id);
-    const pointPositions = this.nodeIds.flatMap((id) => this.nodePositions.get(id)?.toArray() ?? [0, 0, 0]);
+    const pointPositions = visibleNodes.flatMap(({ id }) => this.nodePositions.get(id)?.toArray() ?? [0, 0, 0]);
     const pointColors = visibleNodes.flatMap((node) => new Color(node.id === this.selectedNodeId ? '#efffff' : categoryColors[node.category]).toArray());
     const pointGeometry = new BufferGeometry(); pointGeometry.setAttribute('position', new Float32BufferAttribute(pointPositions, 3)); pointGeometry.setAttribute('color', new Float32BufferAttribute(pointColors, 3));
     const pointMaterial = new PointsMaterial({ size: 30, sizeAttenuation: false, map: this.pointTexture, alphaTest: .08, transparent: true, vertexColors: true, blending: AdditiveBlending, depthWrite: false });
@@ -210,6 +208,8 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.fitCamera([...positions.values()]);
       if (hasFocus) this.focusNode(focusedId);
     }
+    this.updateNodeVisuals();
+    if (activePortraitId) this.nodeVisualElements.get(activePortraitId)?.focus({ preventScroll: true });
   }
 
   private distanceToFit(positions: Vector3[], target: Vector3, direction: Vector3): number {
@@ -241,12 +241,15 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private clearGraph(): void {
     if (this.pointCloud) { this.scene.remove(this.pointCloud); this.pointCloud.geometry.dispose(); this.pointCloud.material.dispose(); this.pointCloud = undefined; }
     if (this.edgeLines) { this.scene.remove(this.edgeLines); this.edgeLines.geometry.dispose(); this.edgeLines.material.dispose(); this.edgeLines = undefined; }
-    this.nodeIds = []; this.edgeIds = []; this.nodePositions.clear(); this.hideLabel(); this.clearZoomLabels(); this.clearNodeVisuals();
+    this.edgeIds = []; this.nodePositions.clear(); this.clearZoomLabels(); this.clearNodeVisuals();
   }
 
   private resize(): void {
     if (!this.renderer) return; const width = this.host.nativeElement.clientWidth; const height = this.host.nativeElement.clientHeight;
-    this.renderer.setSize(width, height, false); this.camera.aspect = Math.max(1, width) / Math.max(1, height); this.camera.updateProjectionMatrix(); this.updateNodeVisuals(); this.updateZoomLabels();
+    this.renderer.setSize(width, height, false); this.camera.aspect = Math.max(1, width) / Math.max(1, height); this.camera.updateProjectionMatrix();
+    const focused = this.focusedNode();
+    if (focused) this.focusNode(focused.id);
+    this.updateNodeVisuals(); this.updateZoomLabels();
   }
 
   private animate = (): void => {
@@ -256,15 +259,24 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private createNodeVisuals(nodes: GraphNode[]): void {
     for (const node of nodes) {
-      const visual = document.createElement('div'); const color = categoryColors[node.category];
+      const visual = document.createElement('button'); const color = categoryColors[node.category];
       const focused = node.id === this.focusedNode()?.id;
       visual.dataset['nodeId'] = node.id;
+      visual.type = 'button';
+      visual.title = node.label;
+      visual.setAttribute('aria-label', 'Voir les relations de ' + node.label);
+      visual.addEventListener('click', () => {
+        this.focusNode(node.id);
+        this.nodeSelected.emit(node);
+      });
       Object.assign(visual.style, {
         position: 'absolute', left: '0', top: '0', width: '64px', height: '64px', borderRadius: '50%', boxSizing: 'border-box',
+        padding: '0', cursor: 'pointer', pointerEvents: 'auto', touchAction: 'manipulation',
         border: `3px solid ${color}`, background: node.category === 'organization' ? '#f5f2e9' : '#211238',
         boxShadow: focused ? `0 0 0 3px #ffe1ed, 0 0 24px ${color}` : `0 0 0 2px #211238, 0 0 20px ${color}a8`, overflow: 'hidden', willChange: 'transform',
       });
-      const image = document.createElement('img'); image.src = node.imageUrl ?? ''; image.alt = ''; image.decoding = 'async'; image.loading = 'eager';
+      const image = document.createElement('img'); image.alt = ''; image.draggable = false; image.decoding = 'async'; image.loading = 'eager';
+      if (node.imageUrl) image.src = node.imageUrl;
       Object.assign(image.style, {
         display: node.imageUrl ? 'block' : 'none', width: '100%', height: '100%',
         objectFit: node.category === 'organization' ? 'contain' : 'cover', objectPosition: 'center',
@@ -327,28 +339,18 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private clearZoomLabels(): void { for (const element of this.zoomLabelElements.values()) element.remove(); this.zoomLabelElements.clear(); }
 
-  private pick(event: PointerEvent, object: Points | LineSegments): ReturnType<Raycaster['intersectObject']>[number] | undefined {
+  private pick(event: PointerEvent, object: LineSegments): ReturnType<Raycaster['intersectObject']>[number] | undefined {
     const bounds = this.canvas.nativeElement.getBoundingClientRect(); this.pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
     this.raycaster.setFromCamera(this.pointer, this.camera); return this.raycaster.intersectObject(object, false)[0];
   }
 
   private readonly onPointerMove = (event: PointerEvent): void => {
-    if (!this.pointCloud || event.buttons) { if (event.buttons) this.cameraTransition = undefined; this.hideLabel(); return; }
-    const hit = this.pick(event, this.pointCloud); const id = hit?.index === undefined ? undefined : this.nodeIds[hit.index]; const node = this.graph?.nodes.find((item) => item.id === id);
-    if (!node) { this.hideLabel(); this.canvas.nativeElement.style.cursor = 'grab'; return; }
-    const bounds = this.host.nativeElement.getBoundingClientRect(); const label = this.label.nativeElement;
-    label.textContent = node.label; label.style.color = categoryTextColors[node.category]; label.style.borderColor = `${categoryColors[node.category]}66`; label.style.left = `${event.clientX - bounds.left}px`; label.style.top = `${event.clientY - bounds.top}px`; label.style.display = 'block'; this.canvas.nativeElement.style.cursor = 'pointer';
+    if (event.buttons) this.cameraTransition = undefined;
   };
-  private readonly onPointerLeave = (): void => { this.hideLabel(); };
+  private readonly onPortraitWheel = (event: WheelEvent): void => {
+    if (!this.canvas.nativeElement.dispatchEvent(new WheelEvent('wheel', event))) event.preventDefault();
+  };
   private readonly onClick = (event: PointerEvent): void => {
-    if (this.pointCloud) {
-      const pointHit = this.pick(event, this.pointCloud); const id = pointHit?.index === undefined ? undefined : this.nodeIds[pointHit.index];
-      if (id) {
-        this.focusNode(id);
-        this.nodeSelected.emit(null);
-        return;
-      }
-    }
     if (this.edgeLines) {
       const lineHit = this.pick(event, this.edgeLines); const segment = lineHit?.index; const edgeId = segment === undefined ? undefined : this.edgeIds[Math.floor(segment / 2)];
       const edge = this.graph?.edges.find((item) => item.id === edgeId);
@@ -357,7 +359,6 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.nodeSelected.emit(null); this.edgeSelected.emit(null);
   };
 
-  private hideLabel(): void { if (this.label) this.label.nativeElement.style.display = 'none'; }
   private nodeVisible(node: GraphNode): boolean {
     const categories = this.filters.categories ?? []; const query = this.filters.query?.trim().toLocaleLowerCase('fr') ?? '';
     return (!categories.length || categories.includes(node.category)) && (!query || `${node.label} ${(node.aliases ?? []).join(' ')} ${node.summary ?? ''} ${node.description ?? ''} ${(node.tags ?? []).join(' ')}`.toLocaleLowerCase('fr').includes(query));
