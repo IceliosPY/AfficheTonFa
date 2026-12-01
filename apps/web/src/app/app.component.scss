@@ -318,7 +318,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 .detail-portrait[data-category="organization"] { background: #f5f2e9; }
 .detail-portrait[data-category="organization"] img { object-fit: contain; padding: 8px; box-sizing: border-box; }
 .detail-type { display: inline-block; font: 700 9px ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; border-bottom: 2px solid currentColor; padding-bottom: 4px; }
-.relation-tag { color: #a13b35; }
 .detail-panel h2 { font: 700 clamp(27px, 3vw, 36px)/1.06 Georgia, serif; margin: 18px 0 13px; text-wrap: balance; }
 .lead { margin: 0; font: 15px/1.55 system-ui, sans-serif; color: #514a41; }
 .detail-section { margin: 0; padding: 24px 0 25px; border-bottom: 1px solid #d0c6b7; counter-increment: detail-section; }

@@ -98,7 +98,7 @@ const categoryLabels: Record<NodeCategory, string> = {
           </ng-container>
           <ng-container *ngIf="selectedEdge as edge">
             <header class="detail-hero">
-              <span class="detail-type relation-tag">RELATION · {{ edge.type }}</span><h2>{{ edge.label }}</h2><p class="lead">{{ edge.description }}</p>
+              <h2>{{ edge.label }}</h2><p class="lead">{{ edge.description }}</p>
             </header>
             <div class="relation-route"><span>{{ nodeLabel(edge.source) }}</span><i>→</i><span>{{ nodeLabel(edge.target) }}</span></div>
           </ng-container>
