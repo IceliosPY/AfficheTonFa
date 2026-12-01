@@ -165,9 +165,16 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const focusedId = this.focusedNode()?.id;
     const hasFocus = focusedId !== undefined && filteredIds.has(focusedId);
     if (focusedId && !hasFocus) this.focusedNode.set(null);
-    const visibleEdges = hasFocus ? filteredEdges.filter((edge) => edge.source === focusedId || edge.target === focusedId) : filteredEdges;
+    let visibleEdges = filteredEdges;
     const visibleIds = hasFocus ? new Set([focusedId]) : filteredIds;
     if (hasFocus) {
+      const firstDegreeIds = new Set([focusedId]);
+      for (const edge of filteredEdges) {
+        if (edge.source === focusedId) firstDegreeIds.add(edge.target);
+        if (edge.target === focusedId) firstDegreeIds.add(edge.source);
+      }
+
+      visibleEdges = filteredEdges.filter((edge) => firstDegreeIds.has(edge.source) || firstDegreeIds.has(edge.target));
       for (const edge of visibleEdges) {
         visibleIds.add(edge.source);
         visibleIds.add(edge.target);
