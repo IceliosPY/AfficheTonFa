@@ -62,7 +62,7 @@ const categoryLabels: Record<NodeCategory, string> = {
             <span [attr.data-category]="node.category">{{ categoryLabels[node.category] }}</span><h2>{{ node.label }}</h2><p *ngIf="node.description">{{ node.description }}</p>
           </div>
         </section>
-        <div class="controls-hint" *ngIf="viewMode === 'mind'">glisser pour se déplacer · molette pour zoomer · cliquer pour ouvrir</div>
+        <div class="controls-hint" *ngIf="viewMode === 'mind'">glisser pour se déplacer · cliquer sur un cercle pour suivre ses liens</div>
         <div class="controls-hint" *ngIf="viewMode === 'board'"><kbd>⇧</kbd> + glisser une fiche · molette pour zoomer · flèches au clavier</div>
       </main>
 
@@ -188,7 +188,11 @@ export class AppComponent implements OnInit {
   }
 
   @HostListener('document:keydown.escape')
-  closeSettingsWithEscape(): void { if (this.settingsOpen) this.settingsOpen = false; else if (this.selectedNode || this.selectedEdge) this.closeDetails(); }
+  handleEscape(): void {
+    if (this.settingsOpen) this.settingsOpen = false;
+    else if (this.mindMap?.focusedNode()) this.mindMap.resetView();
+    else if (this.selectedNode || this.selectedEdge) this.closeDetails();
+  }
 
   get searchResults(): GraphNode[] {
     const value = this.query.trim().toLocaleLowerCase('fr');
