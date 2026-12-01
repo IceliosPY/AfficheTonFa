@@ -68,7 +68,7 @@ const categoryLabels: Record<NodeCategory, string> = {
         <aside class="detail-panel" [class.open]="selectedNode || selectedEdge" [class.map-details]="viewMode === 'mind'" aria-live="polite">
           <div class="detail-toolbar">
             <span>{{ selectedEdge ? 'RELATION' : (viewMode === 'mind' ? selectedNode?.label : 'FICHE') }}</span>
-            <button *ngIf="viewMode === 'mind' && openPosition !== null" class="position-back" type="button" (click)="openPosition = null">← Retour</button>
+            <button *ngIf="viewMode === 'mind' && relationFromNode as node" class="portrait-back" type="button" (click)="selectNode(node)">← Retour au portrait</button>
             <button class="close" type="button" (click)="closeDetails()" aria-label="Fermer le panneau">×</button>
           </div>
           <div class="detail-content">
@@ -95,35 +95,22 @@ const categoryLabels: Record<NodeCategory, string> = {
               </dl>
             </section>
             <ng-container *ngIf="viewMode === 'mind'; else profileRelations">
-              <section class="position-detail" *ngIf="openPosition !== null; else portraitOverview" aria-label="Prise de position personnelle">
-                <p>{{ openPosition }}</p>
+              <section id="portrait-relations" class="portrait-section" *ngIf="relatedEdges(node.id) as relations">
+                <h3>Relations directes</h3>
+                <p *ngIf="!relations.length">Aucune relation directe.</p>
+                <div class="portrait-grid" *ngIf="relations.length">
+                  <button class="portrait-link" *ngFor="let edge of relations" type="button" (click)="openPortraitRelation(edge, node)">
+                    <span><strong>{{ relatedNodeLabel(edge, node.id) }}</strong><small>{{ edge.label }}</small></span><b aria-hidden="true">→</b>
+                  </button>
+                </div>
               </section>
-              <ng-template #portraitOverview>
-                <div class="portrait-sections" role="group" aria-label="Rubriques du portrait">
-                  <button type="button" [attr.aria-pressed]="portraitSection === 'relations'" aria-controls="portrait-relations" (click)="portraitSection = 'relations'">Relations</button>
-                  <button type="button" [attr.aria-pressed]="portraitSection === 'positions'" aria-controls="portrait-positions" (click)="portraitSection = 'positions'">Prises de position</button>
-                </div>
-                <div class="portrait-overview">
-                  <section id="portrait-relations" class="portrait-section" [class.section-active]="portraitSection === 'relations'" *ngIf="relatedEdges(node.id) as relations">
-                    <h3>Relations directes</h3>
-                    <div class="portrait-rail">
-                      <p *ngIf="!relations.length">Aucune relation directe.</p>
-                      <button class="portrait-tile" *ngFor="let edge of relations" type="button" (click)="selectEdge(edge)">
-                        <span><strong>{{ relatedNodeLabel(edge, node.id) }}</strong><small>{{ edge.label }}</small></span><b aria-hidden="true">→</b>
-                      </button>
-                    </div>
-                  </section>
-                  <section id="portrait-positions" class="portrait-section" [class.section-active]="portraitSection === 'positions'">
-                    <h3>Prises de position personnelles</h3>
-                    <div class="portrait-rail">
-                      <p *ngIf="!node.personalPositions?.length">Aucune prise de position renseignée.</p>
-                      <button class="portrait-tile" *ngFor="let position of node.personalPositions" type="button" (click)="openPosition = position">
-                        <span class="position-preview">{{ position }}</span><b aria-hidden="true">→</b>
-                      </button>
-                    </div>
-                  </section>
-                </div>
-              </ng-template>
+              <section id="portrait-positions" class="portrait-section">
+                <h3>Prises de position personnelles</h3>
+                <p *ngIf="!node.personalPositions?.length">Aucune prise de position renseignée.</p>
+                <ul *ngIf="node.personalPositions?.length">
+                  <li *ngFor="let position of node.personalPositions">{{ position }}</li>
+                </ul>
+              </section>
             </ng-container>
             <ng-template #profileRelations>
             <section class="detail-section" *ngIf="relatedEdges(node.id) as relations">
@@ -206,8 +193,7 @@ export class AppComponent implements OnInit {
   graph?: InvestigationGraph;
   selectedNode: GraphNode | null = null;
   selectedEdge: GraphEdge | null = null;
-  portraitSection: 'relations' | 'positions' = 'relations';
-  openPosition: string | null = null;
+  relationFromNode: GraphNode | null = null;
   query = '';
   activeCategories = new Set<NodeCategory>();
   filters: BoardFilters = {};
@@ -249,10 +235,13 @@ export class AppComponent implements OnInit {
   selectNode(node: GraphNode | null): void {
     this.selectedNode = node;
     this.selectedEdge = null;
-    this.portraitSection = 'relations';
-    this.openPosition = null;
+    this.relationFromNode = null;
   }
-  selectEdge(edge: GraphEdge | null): void { this.selectedEdge = edge; this.selectedNode = null; this.openPosition = null; }
+  selectEdge(edge: GraphEdge | null): void { this.selectedEdge = edge; this.selectedNode = null; this.relationFromNode = null; }
+  openPortraitRelation(edge: GraphEdge, node: GraphNode): void {
+    this.selectEdge(edge);
+    this.relationFromNode = node;
+  }
   closeDetails(): void { this.selectNode(null); this.board?.selectNode(''); this.board?.selectEdge(''); }
   focus(node: GraphNode): void { this.selectNode(node); this.board?.focusNode(node.id); this.mindMap?.focusNode(node.id); }
   setMindMapLabelMode(mode: 'nearby' | 'always'): void {
