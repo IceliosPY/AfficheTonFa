@@ -10,6 +10,7 @@ export interface GraphNode {
   id: string; label: string; category: NodeCategory; summary?: string; description?: string;
   aliases?: string[]; period?: { from?: string; to?: string; label?: string }; location?: string;
   status?: string; imageUrl?: string; tags?: string[]; position?: BoardPosition;
+  personalPositions?: string[];
   sources?: SourceReference[]; informationSections?: NodeInformationSection[]; metadata?: Record<string, string | number | boolean | null>;
 }
 export interface GraphEdge {

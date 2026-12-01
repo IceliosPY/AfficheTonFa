@@ -157,10 +157,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 .workspace atf-board-canvas, .workspace atf-mind-map { display: block; width: 100%; height: 100%; }
 .workspace.map-with-details {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(320px, 42%);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) min(168px, 48%);
 }
-.workspace.map-with-details .board-meta { right: calc(min(320px, 42%) + 15px); }
 .board-meta {
   position: absolute;
   z-index: 2;
@@ -299,8 +298,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   width: auto;
   min-width: 0;
   min-height: 0;
-  grid-column: 2;
-  grid-row: 1;
+  grid-column: 1;
+  grid-row: 2;
   transform: none;
   transition: none;
   box-shadow: none;
@@ -327,9 +326,11 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 .section-heading > span { color: #92897d; font: 9px ui-monospace, monospace; }
 .map-details .detail-toolbar { flex: 0 0 48px; }
 .map-details .detail-toolbar > span { font: 700 16px Georgia, serif; color: #302c27; letter-spacing: 0; }
-.map-details .detail-content { height: auto; flex: 1; min-height: 0; padding: 0 22px 18px; }
-.map-details .detail-section { padding-block: 16px; }
-.map-details .section-heading h3::before { content: none; }
+.map-details .detail-content { height: auto; flex: 1; min-height: 0; padding: 0 22px; }
+.map-details .detail-hero { padding: 10px 0 4px; border-bottom: 0; }
+.map-details .detail-hero h2 { margin: 0 0 4px; font-size: 21px; }
+.map-details .relation-route { display: flex; margin-top: 4px; padding: 6px 0; }
+.map-details .lead { font-size: 13px; }
 .detail-section > p { max-width: 42em; margin: 0; color: #403a34; font: 14px/1.7 system-ui, sans-serif; }
 .information-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin: 0; }
 .information-list > div { min-width: 0; }
@@ -384,12 +385,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 }
 
 @media (max-width: 700px) {
-  .workspace.map-with-details {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) min(36%, 240px);
-  }
-  .workspace.map-with-details .board-meta { right: 15px; }
-  .detail-panel.map-details { grid-column: 1; grid-row: 2; }
+  .workspace.map-with-details { grid-template-rows: minmax(0, 1fr) min(164px, 52%); }
+  .map-details .detail-content { padding-inline: 14px; }
 }
 
 @media (max-width: 560px) {

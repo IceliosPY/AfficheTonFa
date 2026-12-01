@@ -46,6 +46,18 @@ export function validateGraph(value: unknown): ValidationResult<InvestigationGra
     if (node['description'] !== undefined) requiredString(node, 'description', path, issues);
     if (!categories.has(node['category'] as NodeCategory)) issues.push({ path: `${path}.category`, message: 'Catégorie inconnue' });
     if (node['sources'] !== undefined) validateSources(node['sources'], `${path}.sources`, issues);
+    if (node['personalPositions'] !== undefined) {
+      const positions = node['personalPositions'];
+      if (!Array.isArray(positions)) {
+        issues.push({ path: `${path}.personalPositions`, message: 'Tableau requis' });
+      } else {
+        positions.forEach((position, positionIndex) => {
+          if (typeof position !== 'string' || !position.trim()) {
+            issues.push({ path: `${path}.personalPositions[${positionIndex}]`, message: 'Texte non vide requis' });
+          }
+        });
+      }
+    }
     if (node['informationSections'] !== undefined) {
       if (!Array.isArray(node['informationSections'])) issues.push({ path: `${path}.informationSections`, message: 'Tableau requis' });
       else node['informationSections'].forEach((section, sectionIndex) => {
