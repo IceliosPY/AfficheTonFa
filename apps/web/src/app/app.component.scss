@@ -267,7 +267,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   min-width: 0;
 }
 .site-footer-inner { max-width: 1180px; height: 100%; margin: 0 auto; padding-inline: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.site-footer p { margin: 0; }
+.project-credit { display: flex; align-items: center; gap: 6px; margin: 0; text-wrap: balance; }
+.project-credit img { flex: none; object-fit: contain; }
 .site-footer nav { display: flex; gap: 12px; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 3px; color: #d8d1c5; text-underline-offset: 2px; white-space: nowrap; }
 .site-footer a:hover { color: #d7675e; }

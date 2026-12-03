@@ -188,7 +188,10 @@ type ViewMode = typeof viewOptions[number]['id'];
 
       <footer class="site-footer">
         <div class="site-footer-inner">
-          <p>Un projet de Transfem Era</p>
+          <p class="project-credit">
+            <img src="assets/logo-transfem-era.png" width="40" height="40" alt="">
+            <span>Un projet de Transfem Era</span>
+          </p>
           <nav aria-label="Liens de pied de page">
             <a href="assets/nodes/credits.html" target="_blank" rel="noreferrer">Crédits images</a>
             <a href="https://github.com/IceliosPY/AfficheTonFa" target="_blank" rel="noreferrer">Code source</a>
