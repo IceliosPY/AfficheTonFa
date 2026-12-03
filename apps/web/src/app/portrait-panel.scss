@@ -1,11 +1,27 @@
+.portrait-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: #282131;
+  font: 700 17px system-ui, sans-serif;
+}
+.portrait-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portrait-avatar[data-category='organization'] { background: #f5f2e9; }
+.portrait-avatar[data-category='organization'] img { object-fit: contain; padding: 2px; }
+
 .portrait-overview {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px;
   padding-block: 16px;
 }
 .portrait-section { min-width: 0; overflow-wrap: anywhere; }
-.portrait-section + .portrait-section { border-inline-start: 1px solid #d0c6b7; padding-inline-start: 12px; }
+.portrait-section + .portrait-section { border-inline-start: 1px solid #d0c6b7; padding-inline-start: 14px; }
 .portrait-section h3 { margin: 0 0 9px; color: #413b34; font: 700 13px system-ui, sans-serif; }
 .portrait-section p, .portrait-section ul { margin: 0; color: #5f584d; font: 13px/1.5 system-ui, sans-serif; }
 .portrait-section ul { padding-inline-start: 18px; }
@@ -16,7 +32,7 @@
   width: 100%;
   min-height: 48px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 7px;
   padding: 8px 4px;
@@ -27,6 +43,7 @@
   text-align: left;
   cursor: pointer;
 }
+.portrait-link > span { min-width: 0; }
 .portrait-link:hover, .portrait-link:focus-visible { background: #e2d9c9; }
 .portrait-link strong, .portrait-link small { display: block; overflow-wrap: anywhere; }
 .portrait-link strong { font: 700 13px/1.35 system-ui, sans-serif; }

@@ -133,7 +133,7 @@ export function calculateLayout(nodes: GraphNode[], edges: GraphEdge[] = []): Ma
  * used as the centre and breadth-first levels form increasingly large rings.
  * The calculation is deterministic and linear apart from stable ordering.
  */
-export function calculateMindMapLayout(nodes: GraphNode[], edges: GraphEdge[] = []): Map<string, MindMapPosition> {
+export function calculateMindMapLayout(nodes: GraphNode[], edges: GraphEdge[] = [], viewportAspect = 1): Map<string, MindMapPosition> {
   const positions = new Map<string, MindMapPosition>();
   if (!nodes.length) return positions;
 
@@ -196,7 +196,7 @@ export function calculateMindMapLayout(nodes: GraphNode[], edges: GraphEdge[] = 
     componentLayouts.push({ positions: normalized, width: maxX - minX, height: maxY - minY });
   }
 
-  const targetWidth = Math.max(900, Math.sqrt(nodes.length) * 360);
+  const targetWidth = Math.max(900, Math.sqrt(nodes.length) * 360) * viewportAspect;
   let cursorX = 0; let cursorY = 0; let rowHeight = 0;
   for (const component of componentLayouts) {
     if (cursorX > 0 && cursorX + component.width > targetWidth) { cursorX = 0; cursorY += rowHeight + 180; rowHeight = 0; }
