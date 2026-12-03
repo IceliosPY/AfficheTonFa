@@ -106,20 +106,20 @@ type ViewMode = typeof viewOptions[number]['id'];
                     <span><strong>{{ relatedNodeLabel(edge, node.id) }}</strong><small>{{ edge.label }}</small></span><b aria-hidden="true">→</b>
                   </button>
                 </section>
-                <section class="portrait-section" aria-labelledby="portrait-positions">
-                  <h3 id="portrait-positions">Prises de position</h3>
-                  <p *ngIf="!node.personalPositions?.length">Aucune prise de position renseignée.</p>
+                <section class="portrait-section" aria-labelledby="portrait-notes">
+                  <h3 id="portrait-notes">À savoir</h3>
+                  <p *ngIf="!node.personalPositions?.length && !node.informationSections?.length">Aucune information complémentaire.</p>
                   <ul *ngIf="node.personalPositions?.length">
                     <li *ngFor="let position of node.personalPositions">{{ position }}</li>
                   </ul>
+                  <section class="portrait-information" *ngFor="let section of node.informationSections">
+                    <h4>{{ section.title }}</h4>
+                    <dl class="information-list">
+                      <div *ngFor="let item of section.items"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
+                    </dl>
+                  </section>
                 </section>
               </div>
-              <section class="detail-section" *ngFor="let section of node.informationSections">
-                <h3>{{ section.title }}</h3>
-                <dl class="information-list">
-                  <div *ngFor="let item of section.items"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
-                </dl>
-              </section>
               <ng-container *ngTemplateOutlet="detailSources; context: { $implicit: node.sources }"></ng-container>
             </ng-container>
             <ng-container *ngIf="selectedEdge as edge">

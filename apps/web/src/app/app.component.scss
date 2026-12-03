@@ -307,10 +307,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .detail-section { padding: 18px 0; border-top: 1px solid #d0c6b7; }
 .detail-section h3 { margin: 0 0 12px; color: #413b34; font: 700 13px system-ui, sans-serif; }
 .detail-section > p { max-width: 42em; margin: 0; color: #403a34; font: 14px/1.7 system-ui, sans-serif; }
-.information-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin: 0; }
-.information-list > div { min-width: 0; }
-.information-list dt { margin-bottom: 6px; color: #867d71; font: 700 8px ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; }
-.information-list dd { margin: 0; color: #39342e; font: 600 12px/1.55 system-ui, sans-serif; overflow-wrap: anywhere; }
 .relation-route { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 8px; margin-top: 16px; }
 .relation-route span { align-self: center; color: #a13b35; }
 .relation-route button { min-height: 44px; padding: 8px; border: 1px solid #c9c0b0; background: #e4dacb; color: #713630; font: 700 12px/1.35 system-ui, sans-serif; overflow-wrap: anywhere; cursor: pointer; }
@@ -396,7 +392,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .brand-small > span:last-child { display: none; }
   .top-actions { gap: 4px; }
   .settings-panel { width: 100vw; max-width: 100vw; }
-  .information-list { grid-template-columns: 1fr; }
   .site-footer-inner { gap: 8px; padding-inline: 10px; }
   .site-footer nav { gap: 6px; }
 }
