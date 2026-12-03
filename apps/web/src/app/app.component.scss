@@ -302,7 +302,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .close:hover { color: #a13b35; }
 .detail-type { color: #6b6257; font: 700 9px ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; }
 .relation-title { margin: 18px 0 8px; font: 700 23px/1.15 Georgia, serif; overflow-wrap: anywhere; }
-.lead { margin: 0; font: 14px/1.55 system-ui, sans-serif; color: #514a41; }
+.lead { margin: 0; font: 14px/1.55 system-ui, sans-serif; color: #514a41; white-space: pre-line; overflow-wrap: anywhere; }
 .detail-section { padding: 18px 0; border-top: 1px solid #d0c6b7; }
 .detail-section h3 { margin: 0 0 12px; color: #413b34; font: 700 13px system-ui, sans-serif; }
 .detail-section > p { max-width: 42em; margin: 0; color: #403a34; font: 14px/1.7 system-ui, sans-serif; }
@@ -314,6 +314,20 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .relation-route span { align-self: center; color: #a13b35; }
 .relation-route button { min-height: 44px; padding: 8px; border: 1px solid #c9c0b0; background: #e4dacb; color: #713630; font: 700 12px/1.35 system-ui, sans-serif; overflow-wrap: anywhere; cursor: pointer; }
 .relation-route button:hover { background: #dacbbb; }
+.relation-illustration { margin: 16px 0 0; }
+.relation-illustration img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.relation-illustration figcaption { margin-top: 6px; color: #5f584d; font: 12px/1.45 system-ui, sans-serif; }
+.relation-sources { margin-top: 16px; }
+.relation-sources ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  color: #514a41;
+  font: 13px/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.relation-sources li + li { margin-top: 8px; }
+.relation-sources a { color: #80342f; text-underline-offset: 2px; }
+.relation-sources small { display: block; font-size: 11px; }
 
 .document-view {
   height: 100%;

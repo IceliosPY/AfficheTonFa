@@ -134,6 +134,20 @@ type ViewMode = typeof viewOptions[number]['id'];
                 <span aria-hidden="true">→</span>
                 <button type="button" (click)="openRelatedPortrait(edge.target)">{{ nodeLabel(edge.target) }}</button>
               </div>
+              <figure *ngIf="edge.illustration as illustration" #figure class="relation-illustration">
+                <img [src]="illustration.url" [alt]="illustration.alt" referrerpolicy="no-referrer" (load)="figure.hidden = false" (error)="figure.hidden = true">
+                <figcaption *ngIf="illustration.caption">{{ illustration.caption }}</figcaption>
+              </figure>
+              <section *ngIf="edge.sources?.length" class="detail-section relation-sources" aria-labelledby="relation-sources-title">
+                <h3 id="relation-sources-title">Sources</h3>
+                <ul>
+                  <li *ngFor="let source of edge.sources">
+                    <a *ngIf="source.url; else sourceTitle" [href]="source.url" target="_blank" rel="noreferrer">{{ source.title }}</a>
+                    <ng-template #sourceTitle>{{ source.title }}</ng-template>
+                    <small>{{ source.publisher }}</small>
+                  </li>
+                </ul>
+              </section>
             </ng-container>
           </div>
         </aside>

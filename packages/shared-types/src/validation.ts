@@ -91,6 +91,16 @@ export function validateGraph(value: unknown): ValidationResult<InvestigationGra
     if (!relationTypes.has(edge['type'] as RelationType)) issues.push({ path: `${path}.type`, message: 'Type inconnu' });
     if (edge['documentaryStatus'] !== undefined && !statuses.has(edge['documentaryStatus'] as DocumentaryStatus)) issues.push({ path: `${path}.documentaryStatus`, message: 'Statut inconnu' });
     if (edge['sources'] !== undefined) validateSources(edge['sources'], `${path}.sources`, issues);
+    const illustration = edge['illustration'];
+    if (illustration !== undefined) {
+      const illustrationPath = `${path}.illustration`;
+      if (!isRecord(illustration)) issues.push({ path: illustrationPath, message: 'Objet illustration requis' });
+      else {
+        requiredString(illustration, 'url', illustrationPath, issues);
+        requiredString(illustration, 'alt', illustrationPath, issues);
+        if (illustration['caption'] !== undefined) requiredString(illustration, 'caption', illustrationPath, issues);
+      }
+    }
   });
   return issues.length === 0 ? { success: true, data: value as unknown as InvestigationGraph, issues } : { success: false, issues };
 }

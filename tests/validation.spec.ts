@@ -50,4 +50,15 @@ describe('validateGraph', () => {
     const invalid = structuredClone(validGraph); invalid.nodes[0]!.sources = [];
     expect(validateGraph(invalid).issues).toContainEqual({ path: '$.nodes[0].sources', message: 'Au moins une source est requise' });
   });
+  it('vérifie l’adresse et le texte de remplacement d’une illustration de relation', () => {
+    const graph = structuredClone(validGraph);
+    graph.edges[0]!.illustration = { url: 'assets/relations/exemple.jpg', alt: 'Description de la photographie' };
+    expect(validateGraph(graph).success).toBe(true);
+
+    graph.edges[0]!.illustration = { url: '', alt: '' };
+    expect(validateGraph(graph).issues).toEqual([
+      { path: '$.edges[0].illustration.url', message: 'Chaîne non vide requise' },
+      { path: '$.edges[0].illustration.alt', message: 'Chaîne non vide requise' },
+    ]);
+  });
 });

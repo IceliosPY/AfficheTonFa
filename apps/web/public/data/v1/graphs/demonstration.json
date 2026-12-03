@@ -4,7 +4,7 @@
   "title": "Tableau principal",
   "description": "Carte personnelle enrichie progressivement, fiche par fiche.",
   "notice": "Les fiches et leurs relations reflètent le travail éditorial personnel de cette page.",
-  "updatedAt": "2026-11-07",
+  "updatedAt": "2026-12-03",
   "visual": {
     "backgroundColor": "#101211",
     "boardColor": "#4e3829",
@@ -25,8 +25,9 @@
     },
     {
       "id": "person-code-rheno",
-      "label": "Code Rheno",
+      "label": "Code Reinho",
       "category": "person",
+      "aliases": ["Code Rheno", "Code RNO"],
       "imageUrl": "assets/nodes/code-reinho.webp",
       "position": {
         "x": 2.35,
@@ -91,8 +92,9 @@
     },
     {
       "id": "person-loik-le-priol",
-      "label": "Loik le Priol",
+      "label": "Loïk Le Priol",
       "category": "person",
+      "aliases": ["Loik le Priol"],
       "imageUrl": "assets/nodes/loik-le-priol.webp",
       "position": {
         "x": 4.1,
@@ -113,8 +115,9 @@
     },
     {
       "id": "person-thais-descufon",
-      "label": "Thais d’Escufond",
+      "label": "Thaïs d’Escufon",
       "category": "person",
+      "aliases": ["Thais d’Escufon", "Thais d’Escufond"],
       "imageUrl": "assets/nodes/thais-descufon.webp",
       "position": {
         "x": -4.8,
@@ -162,8 +165,24 @@
       "source": "person-papacito",
       "target": "person-code-rheno",
       "type": "documentary",
-      "label": "A travaillé avec",
-      "description": "Papacito et Code Rheno ont travaillé ensemble autour de la vidéo « Le gauchiste est-il pare-balle ? ».",
+      "label": "Vidéo « Le gauchisme est-il pare-balles ? »",
+      "description": "Dans cette vidéo publiée le 6 juin 2021, Papacito et Code Reinho mettent en scène des tirs sur un mannequin présenté comme un électeur de Jean-Luc Mélenchon. Mélenchon dénonce un appel au meurtre visant ses électeurs et lui-même.",
+      "sources": [
+        {
+          "id": "lemonde-papacito-code-reinho-2021",
+          "title": "Jean-Luc Mélenchon contre-attaque en pointant la violence d’extrême droite",
+          "publisher": "Le Monde",
+          "publishedAt": "2021-06-07",
+          "url": "https://www.lemonde.fr/politique/article/2021/06/07/jean-luc-melenchon-contre-attaque-en-pointant-la-violence-d-extreme-droite_6083248_823448.html"
+        },
+        {
+          "id": "figaro-melenchon-video-papacito-2021",
+          "title": "Jean-Luc Mélenchon signale un « appel au meurtre » contre lui et ses électeurs",
+          "publisher": "Le Figaro",
+          "publishedAt": "2021-06-07",
+          "url": "https://www.lefigaro.fr/politique/jean-luc-melenchon-signale-un-appel-au-meurtre-contre-lui-et-ses-electeurs-20210607"
+        }
+      ],
       "color": "#b83831"
     },
     {
@@ -171,8 +190,17 @@
       "source": "person-papacito",
       "target": "person-julien-rochedy",
       "type": "documentary",
-      "label": "Ont écrit « Menace sur les gauchistes »",
-      "description": "Papacito et Julien Rochedy ont écrit « Menace sur les gauchistes ».",
+      "label": "Coauteurs de « Veni vidi vici »",
+      "description": "Papacito et Julien Rochedy ont coécrit le livre « Veni vidi vici : menace sur les gauchistes », paru en 2021 aux Éditions Hétairie.",
+      "sources": [
+        {
+          "id": "bnf-veni-vidi-vici-468902917",
+          "title": "Notice bibliographique de « Veni vidi vici : menace sur les gauchistes »",
+          "publisher": "Bibliothèque nationale de France",
+          "publishedAt": "2021",
+          "url": "https://catalogue.bnf.fr/ark:/12148/cb468902917"
+        }
+      ],
       "color": "#f02f7d"
     },
     {
@@ -180,8 +208,31 @@
       "source": "person-alain-soral",
       "target": "organization-rassemblement-national",
       "type": "documentary",
-      "label": "Lié à",
-      "description": "Alain Soral est lié au Rassemblement national.",
+      "label": "Conseiller puis membre du comité central du FN",
+      "description": "Alain Soral se rapproche au milieu des années 2000 du Front national, aujourd’hui Rassemblement national. Il conseille Jean-Marie Le Pen lors de la campagne présidentielle de 2007 et siège au comité central du parti. Il annonce sa démission du comité central le 1er février 2009 et quitte le FN cette année-là.",
+      "sources": [
+        {
+          "id": "lemonde-soral-ralliement-fn-2007",
+          "title": "Le ralliement d’Alain Soral au Front national",
+          "publisher": "Le Monde",
+          "publishedAt": "2007-02-07",
+          "url": "https://www.lemonde.fr/societe/article/2007/02/07/pour-l-ecrivain-alain-soral-marx-voterait-aujourd-hui-le-pen_864559_3224.html"
+        },
+        {
+          "id": "lemonde-marine-le-pen-comite-central-2008",
+          "title": "Entretien avec Marine Le Pen sur sa candidature et le comité central du FN",
+          "publisher": "Le Monde",
+          "publishedAt": "2008-03-27",
+          "url": "https://www.lemonde.fr/politique/article/2008/03/27/marine-le-pen-candidate-a-la-succession-de-son-pere-et-pour-2012_1027949_823448.html"
+        },
+        {
+          "id": "lemonde-soral-demission-comite-2009",
+          "title": "La démission d’Alain Soral du comité central du Front national",
+          "publisher": "Le Monde",
+          "publishedAt": "2009-02-03",
+          "url": "https://www.lemonde.fr/politique/article/2009/02/03/front-national-debile-et-begue-liberal-atlanto-sioniste_1150050_823448.html"
+        }
+      ],
       "color": "#f02f7d"
     },
     {
@@ -189,8 +240,38 @@
       "source": "person-julien-rochedy",
       "target": "organization-rassemblement-national",
       "type": "documentary",
-      "label": "A dirigé le Front national de la jeunesse",
-      "description": "Julien Rochedy a dirigé le Front national de la jeunesse.",
+      "label": "Directeur national du FNJ (2012–2014)",
+      "description": "Julien Rochedy a été directeur national du Front national de la jeunesse (FNJ) d’août 2012 à octobre 2014. Il a déclaré avoir quitté le Front national en décembre 2014. Dans « Mon parcours au FN », publié en 2020, il revient sur son entrée au parti et sur son départ.",
+      "sources": [
+        {
+          "id": "rochedy-mon-parcours-fn-2020",
+          "title": "Mon parcours au FN, le récit de Julien Rochedy",
+          "publisher": "Julien Rochedy (YouTube)",
+          "publishedAt": "2020-10-28",
+          "url": "https://www.youtube.com/watch?v=9md5AXZbUow"
+        },
+        {
+          "id": "fn-entretien-rochedy-2014",
+          "title": "Entretien avec Julien Rochedy, directeur national du FNJ",
+          "publisher": "Front national, archives du Rassemblement national",
+          "publishedAt": "2014-07-08",
+          "url": "https://rassemblementnational.fr/reportages/entretien-avec-julien-rochedy"
+        },
+        {
+          "id": "mpi-mandat-rochedy-fnj-2015",
+          "title": "Le point de vue de Julien Rochedy, ancien responsable du FNJ",
+          "publisher": "Médias Presse Info",
+          "publishedAt": "2015-05-09",
+          "url": "https://www.medias-presse.info/gestion-de-limmigration-le-point-de-vue-de-julien-rochedy-ancien-responsable-du-fnj-font-national-de-la-jeunesse/30985/"
+        },
+        {
+          "id": "leparisien-rochedy-depart-fn-2015",
+          "title": "Front national : l’ex-patron du FNJ dénonce une dérive « chevènementiste »",
+          "publisher": "Le Parisien",
+          "publishedAt": "2015-06-18",
+          "url": "https://www.leparisien.fr/politique/front-national-l-ex-patron-du-fnj-denonce-une-derive-chevenementiste-18-06-2015-4873879.php"
+        }
+      ],
       "color": "#f02f7d"
     },
     {
@@ -198,8 +279,24 @@
       "source": "person-loik-le-priol",
       "target": "person-julien-rochedy",
       "type": "documentary",
-      "label": "Amis, puis séparés pour des conflits de ligne",
-      "description": "Loik le Priol et Julien Rochedy ont été amis et se sont séparés pour des conflits de ligne.",
+      "label": "Proximité puis éloignement, selon Rochedy",
+      "description": "Loïk Le Priol, ancien membre du Groupe union défense (GUD), a été proche de Julien Rochedy. En mars 2022, Rochedy a déclaré qu’ils s’étaient éloignés après l’agression, en 2015, de l’ancien responsable du GUD Édouard Klein. Le tribunal correctionnel de Paris a condamné Le Priol pour cette agression en juin 2022.",
+      "sources": [
+        {
+          "id": "lepoint-rochedy-le-priol-2022",
+          "title": "Portrait de Loïk Le Priol et déclaration de Julien Rochedy sur leur éloignement",
+          "publisher": "Le Point",
+          "publishedAt": "2022-03-22",
+          "url": "https://www.lepoint.fr/societe/meurtre-de-federico-aramburu-loik-le-priol-avait-ete-radie-de-l-armee-22-03-2022-2469228_23.php"
+        },
+        {
+          "id": "leparisien-klein-jugement-2022",
+          "title": "Règlement de comptes au GUD : Loïk Le Priol et Romain Bouvier condamnés",
+          "publisher": "Le Parisien",
+          "publishedAt": "2022-06-29",
+          "url": "https://www.leparisien.fr/faits-divers/reglement-de-comptes-au-gud-loik-le-priol-et-romain-bouvier-condamnes-a-deux-et-trois-ans-de-prison-ferme-29-06-2022-I5QI7ENGERBAJPWENSP45MULDM.php"
+        }
+      ],
       "color": "#f02f7d"
     },
     {
@@ -207,8 +304,8 @@
       "source": "organization-generation-identitaire",
       "target": "organization-rassemblement-national",
       "type": "documentary",
-      "label": "Lié à",
-      "description": "Génération identitaire est liée au Rassemblement national.",
+      "label": "Parcours individuels à documenter",
+      "description": "Les parcours entre Génération identitaire et le Rassemblement national seront détaillés dans les fiches des personnes concernées.",
       "color": "#f02f7d"
     },
     {
@@ -216,8 +313,31 @@
       "source": "person-dieudonne",
       "target": "person-alain-soral",
       "type": "documentary",
-      "label": "Lié à",
-      "description": "Dieudonné est lié à Alain Soral.",
+      "label": "Campagne commune en 2009, projet de parti en 2014",
+      "description": "Le Parisien situe le rapprochement de Dieudonné et Alain Soral en 2004. En 2009, Soral figure sur la liste conduite par Dieudonné aux élections européennes en Île-de-France, intitulée « Liste antisioniste ». En novembre 2014, les deux hommes annoncent ensemble la création du parti Réconciliation nationale.",
+      "sources": [
+        {
+          "id": "leparisien-dieudonne-soral-rapprochement-2009",
+          "title": "Comment Dieudonné s’est rapproché de Le Pen",
+          "publisher": "Le Parisien",
+          "publishedAt": "2009-01-08",
+          "url": "https://www.leparisien.fr/politique/comment-dieudonne-s-est-rapproche-de-le-pen-08-01-2009-365566.php"
+        },
+        {
+          "id": "lemonde-dieudonne-soral-liste-2009",
+          "title": "Dieudonné dépose sa liste",
+          "publisher": "Le Monde",
+          "publishedAt": "2009-05-14",
+          "url": "https://www.lemonde.fr/elections-europeennes/article/2009/05/14/dieudonne-depose-sa-liste_1192965_1168667.html"
+        },
+        {
+          "id": "mediapart-soral-dieudonne-reconciliation-nationale-2014",
+          "title": "Dieudonné et Soral annoncent la création de Réconciliation nationale",
+          "publisher": "Mediapart",
+          "publishedAt": "2014-11-11",
+          "url": "https://www.mediapart.fr/journal/france/111114/dieudonne-et-soral-creent-leur-parti-de-lobsession-antisemite"
+        }
+      ],
       "color": "#f02f7d"
     },
     {
@@ -225,8 +345,8 @@
       "source": "person-dieudonne",
       "target": "person-greg-tabibian",
       "type": "documentary",
-      "label": "Ont collaboré en tant qu’humoristes",
-      "description": "Dieudonné et Greg Tabibian ont collaboré en tant qu’humoristes.",
+      "label": "Collaboration évoquée par Greg Tabibian",
+      "description": "Greg Tabibian a déclaré avoir collaboré avec Dieudonné.",
       "color": "#f02f7d"
     },
     {
@@ -234,8 +354,17 @@
       "source": "person-thais-descufon",
       "target": "organization-generation-identitaire",
       "type": "documentary",
-      "label": "A été porte-parole",
-      "description": "Thais d’Escufond a été porte-parole de Génération identitaire.",
+      "label": "Porte-parole de Génération identitaire",
+      "description": "Thaïs d’Escufon a été porte-parole de Génération identitaire.",
+      "sources": [
+        {
+          "id": "lemonde-generation-identitaire-porte-parole-2021",
+          "title": "Les raisons pour lesquelles le ministère de l’intérieur veut dissoudre Génération identitaire",
+          "publisher": "Le Monde",
+          "publishedAt": "2021-02-22",
+          "url": "https://www.lemonde.fr/politique/article/2021/02/22/les-raisons-pour-lesquelles-le-ministere-de-l-interieur-veut-dissoudre-generation-identitaire_6070834_823448.html"
+        }
+      ],
       "color": "#f02f7d"
     },
     {
@@ -243,8 +372,29 @@
       "source": "person-kroc-blanc",
       "target": "person-amalek",
       "type": "documentary",
-      "label": "Lié à",
-      "description": "Kroc Blanc est lié à Amalek.",
+      "label": "Collaboration sur « #JMLP » (2015)",
+      "description": "En 2015, Kroc Blanc et Amalek enregistrent « #JMLP » avec MC Amor. Ce morceau de rap et son clip rendent hommage à Jean-Marie Le Pen.",
+      "illustration": {
+        "url": "https://i.f1g.fr/media/figaro/1200x_cropupscale/2015/06/12/XVMd86db39c-104f-11e5-993b-13c3811e2e5c.jpg",
+        "alt": "Kroc Blanc, masqué, au premier plan devant les deux autres rappeurs dans un port.",
+        "caption": "Capture du clip « #JMLP » (2015), publiée par Le Figaro."
+      },
+      "sources": [
+        {
+          "id": "clip-jmlp-2015",
+          "title": "Kroc Blanc, Amalek et MC Amor dans le clip « #JMLP »",
+          "publisher": "YouTube (mise en ligne par Rappeur Fou)",
+          "publishedAt": "2015-07-09",
+          "url": "https://www.youtube.com/watch?v=qDvECAN_6MQ"
+        },
+        {
+          "id": "figaro-jmlp-2015",
+          "title": "Du rap ultra-nationaliste pour célébrer Jean-Marie Le Pen",
+          "publisher": "Le Figaro",
+          "publishedAt": "2015-06-12",
+          "url": "https://www.lefigaro.fr/politique/le-scan/insolites/2015/06/12/25007-20150612ARTFIG00032-du-rap-ultra-nationaliste-pour-celebrer-jean-marie-le-pen.php"
+        }
+      ],
       "color": "#f02f7d"
     },
     {
@@ -252,8 +402,29 @@
       "source": "person-kroc-blanc",
       "target": "person-mc-amor",
       "type": "documentary",
-      "label": "Lié à",
-      "description": "Kroc Blanc est lié à MC Amor.",
+      "label": "Collaboration sur « #JMLP » (2015)",
+      "description": "En 2015, MC Amor participe au morceau de rap « #JMLP » et à son clip aux côtés de Kroc Blanc et d’Amalek. Le titre rend hommage à Jean-Marie Le Pen.",
+      "illustration": {
+        "url": "https://i.f1g.fr/media/figaro/1200x_cropupscale/2015/06/12/XVMd86db39c-104f-11e5-993b-13c3811e2e5c.jpg",
+        "alt": "Kroc Blanc, masqué, au premier plan devant les deux autres rappeurs dans un port.",
+        "caption": "Capture du clip « #JMLP » (2015), publiée par Le Figaro."
+      },
+      "sources": [
+        {
+          "id": "clip-jmlp-2015",
+          "title": "Kroc Blanc, Amalek et MC Amor dans le clip « #JMLP »",
+          "publisher": "YouTube (mise en ligne par Rappeur Fou)",
+          "publishedAt": "2015-07-09",
+          "url": "https://www.youtube.com/watch?v=qDvECAN_6MQ"
+        },
+        {
+          "id": "figaro-jmlp-2015",
+          "title": "Du rap ultra-nationaliste pour célébrer Jean-Marie Le Pen",
+          "publisher": "Le Figaro",
+          "publishedAt": "2015-06-12",
+          "url": "https://www.lefigaro.fr/politique/le-scan/insolites/2015/06/12/25007-20150612ARTFIG00032-du-rap-ultra-nationaliste-pour-celebrer-jean-marie-le-pen.php"
+        }
+      ],
       "color": "#f02f7d"
     }
   ]

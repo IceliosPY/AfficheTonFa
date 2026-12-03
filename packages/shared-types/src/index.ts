@@ -17,6 +17,7 @@ export interface GraphEdge {
   id: string; source: string; target: string; type: RelationType; label: string; description: string;
   period?: { from?: string; to?: string; label?: string }; documentaryStatus?: DocumentaryStatus;
   lastVerifiedAt?: string; sources?: SourceReference[]; color?: string;
+  illustration?: { url: string; alt: string; caption?: string };
 }
 export interface GraphVisualConfig { backgroundColor?: string; boardColor?: string; accentColor?: string; cameraDistance?: number; }
 export interface InvestigationGraph {
