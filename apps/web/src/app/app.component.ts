@@ -97,6 +97,7 @@ type ViewMode = typeof viewOptions[number]['id'];
           </header>
           <div #detailContent class="detail-content">
             <ng-container *ngIf="selectedNode as node">
+              <p *ngIf="node.description" class="lead portrait-description">{{ node.description }}</p>
               <div class="portrait-overview">
                 <section class="portrait-section" *ngIf="relatedEdges(node.id) as relations" aria-labelledby="portrait-relations">
                   <h3 id="portrait-relations">Relations directes</h3>
@@ -114,10 +115,6 @@ type ViewMode = typeof viewOptions[number]['id'];
                 </section>
               </div>
               <ng-container *ngIf="viewMode !== 'mind'">
-                <section class="detail-section" *ngIf="node.description">
-                  <h3>Description</h3>
-                  <p>{{ node.description }}</p>
-                </section>
                 <section class="detail-section" *ngFor="let section of node.informationSections">
                   <h3>{{ section.title }}</h3>
                   <dl class="information-list">
@@ -125,6 +122,7 @@ type ViewMode = typeof viewOptions[number]['id'];
                   </dl>
                 </section>
               </ng-container>
+              <ng-container *ngTemplateOutlet="detailSources; context: { $implicit: node.sources }"></ng-container>
             </ng-container>
             <ng-container *ngIf="selectedEdge as edge">
               <h2 id="detail-title" class="relation-title">{{ edge.label }}</h2>
@@ -138,19 +136,22 @@ type ViewMode = typeof viewOptions[number]['id'];
                 <img [src]="illustration.url" [alt]="illustration.alt" referrerpolicy="no-referrer" (load)="figure.hidden = false" (error)="figure.hidden = true">
                 <figcaption *ngIf="illustration.caption">{{ illustration.caption }}</figcaption>
               </figure>
-              <section *ngIf="edge.sources?.length" class="detail-section relation-sources" aria-labelledby="relation-sources-title">
-                <h3 id="relation-sources-title">Sources</h3>
-                <ul>
-                  <li *ngFor="let source of edge.sources">
-                    <a *ngIf="source.url; else sourceTitle" [href]="source.url" target="_blank" rel="noreferrer">{{ source.title }}</a>
-                    <ng-template #sourceTitle>{{ source.title }}</ng-template>
-                    <small>{{ source.publisher }}</small>
-                  </li>
-                </ul>
-              </section>
+              <ng-container *ngTemplateOutlet="detailSources; context: { $implicit: edge.sources }"></ng-container>
             </ng-container>
           </div>
         </aside>
+        <ng-template #detailSources let-sources>
+          <section *ngIf="sources?.length" class="detail-section detail-sources" aria-labelledby="detail-sources-title">
+            <h3 id="detail-sources-title">Sources</h3>
+            <ul>
+              <li *ngFor="let source of sources">
+                <a *ngIf="source.url; else sourceTitle" [href]="source.url" target="_blank" rel="noreferrer">{{ source.title }}</a>
+                <ng-template #sourceTitle>{{ source.title }}</ng-template>
+                <small>{{ source.publisher }}</small>
+              </li>
+            </ul>
+          </section>
+        </ng-template>
         <ng-template #portraitAvatar let-node>
           <span class="portrait-avatar" [attr.data-category]="node.category" aria-hidden="true">
             {{ node.label[0] }}

@@ -16,7 +16,17 @@
       "id": "person-papacito",
       "label": "Papacito",
       "category": "person",
+      "description": "Vidéaste et scénariste de bande dessinée, Papacito s’est fait connaître par ses prises de position d’extrême droite sur Internet.",
       "imageUrl": "assets/nodes/papacito.webp",
+      "sources": [
+        {
+          "id": "wikipedia-papacito",
+          "title": "Papacito",
+          "publisher": "Wikipédia",
+          "publishedAt": "2026-11-24",
+          "url": "https://fr.wikipedia.org/wiki/Papacito"
+        }
+      ],
       "position": {
         "x": -2.35,
         "y": 0,
@@ -28,7 +38,17 @@
       "label": "Code Reinho",
       "category": "person",
       "aliases": ["Code Rheno", "Code RNO"],
+      "description": "Ancien militaire et vidéaste de la mouvance d’extrême droite, Code Reinho utilise aussi le nom Code RNO.",
       "imageUrl": "assets/nodes/code-reinho.webp",
+      "sources": [
+        {
+          "id": "lemonde-code-reinho-2021",
+          "title": "Article sur la vidéo de Papacito et Code Reinho",
+          "publisher": "Le Monde",
+          "publishedAt": "2021-06-09",
+          "url": "https://www.lemonde.fr/societe/article/2021/06/09/une-enquete-ouverte-contre-le-youtubeur-papacito-apres-sa-video-ou-il-simule-le-meurtre-d-un-gauchiste_6083475_3224.html"
+        }
+      ],
       "position": {
         "x": 2.35,
         "y": 0,
@@ -39,7 +59,17 @@
       "id": "person-julien-rochedy",
       "label": "Julien Rochedy",
       "category": "person",
+      "description": "Essayiste et vidéaste français, Julien Rochedy a dirigé le Front national de la jeunesse de 2012 à 2014.",
       "imageUrl": "assets/nodes/julien-rochedy.webp",
+      "sources": [
+        {
+          "id": "wikipedia-julien-rochedy",
+          "title": "Julien Rochedy",
+          "publisher": "Wikipédia",
+          "publishedAt": "2026-11-30",
+          "url": "https://fr.wikipedia.org/wiki/Julien_Rochedy"
+        }
+      ],
       "position": {
         "x": 0,
         "y": 2.8,
@@ -50,7 +80,17 @@
       "id": "person-alain-soral",
       "label": "Alain Soral",
       "category": "person",
+      "description": "Essayiste et éditeur français d’extrême droite, Alain Soral a cofondé l’association Égalité et Réconciliation en 2007.",
       "imageUrl": "assets/nodes/alain-soral.webp",
+      "sources": [
+        {
+          "id": "wikipedia-alain-soral",
+          "title": "Alain Soral",
+          "publisher": "Wikipédia",
+          "publishedAt": "2026-11-14",
+          "url": "https://fr.wikipedia.org/wiki/Alain_Soral"
+        }
+      ],
       "position": {
         "x": -3.1,
         "y": -3,
@@ -61,7 +101,17 @@
       "id": "person-dieudonne",
       "label": "Dieudonné",
       "category": "person",
+      "description": "Humoriste et comédien français, Dieudonné s’est fait connaître dans les années 1990 en duo avec Élie Semoun.",
       "imageUrl": "assets/nodes/dieudonne.webp",
+      "sources": [
+        {
+          "id": "wikipedia-dieudonne",
+          "title": "Dieudonné",
+          "publisher": "Wikipédia",
+          "publishedAt": "2026-11-27",
+          "url": "https://fr.wikipedia.org/wiki/Dieudonn%C3%A9"
+        }
+      ],
       "position": {
         "x": -5.2,
         "y": -1.6,
@@ -72,7 +122,17 @@
       "id": "person-greg-tabibian",
       "label": "Greg Tabibian",
       "category": "person",
+      "description": "Humoriste et vidéaste, Greg Tabibian commente l’actualité politique sur sa chaîne « J’suis pas content TV ».",
       "imageUrl": "assets/nodes/greg-tabibian.webp",
+      "sources": [
+        {
+          "id": "absol-videos-entretien-greg-tabibian-2019",
+          "title": "Greg Tabibian (J’suis pas content !) en 12 questions",
+          "publisher": "Absol Vidéos",
+          "publishedAt": "2019-02-13",
+          "url": "https://www.youtube.com/watch?v=AAi7uv1l-_w"
+        }
+      ],
       "position": {
         "x": -5.6,
         "y": 1.4,
@@ -83,7 +143,17 @@
       "id": "organization-rassemblement-national",
       "label": "Rassemblement national",
       "category": "organization",
+      "description": "Parti politique français d’extrême droite, le Rassemblement national a été fondé en 1972 sous le nom de Front national. Il a pris son nom actuel en 2018.",
       "imageUrl": "assets/nodes/rassemblement-national.webp",
+      "sources": [
+        {
+          "id": "wikipedia-rassemblement-national",
+          "title": "Rassemblement national",
+          "publisher": "Wikipédia",
+          "publishedAt": "2026-11-26",
+          "url": "https://fr.wikipedia.org/wiki/Rassemblement_national"
+        }
+      ],
       "position": {
         "x": 3.1,
         "y": -3,
@@ -95,7 +165,24 @@
       "label": "Loïk Le Priol",
       "category": "person",
       "aliases": ["Loik le Priol"],
+      "description": "Ancien militaire et ex-militant du Groupe union défense (GUD). Il a fait appel de sa condamnation en 2026 pour le meurtre de Federico Martín Aramburú.",
       "imageUrl": "assets/nodes/loik-le-priol.webp",
+      "sources": [
+        {
+          "id": "tf1-loik-le-priol-proces-2026",
+          "title": "Le parcours de Loïk Le Priol avant le procès Aramburú",
+          "publisher": "TF1 Info",
+          "publishedAt": "2026-09-06",
+          "url": "https://www.tf1info.fr/justice-faits-divers/assassinat-du-rugbyman-federico-martin-aramburu-deux-militants-d-ultradroite-juges-a-partir-de-ce-lundi-7-septembre-2026-a-paris-2462577.html"
+        },
+        {
+          "id": "leparisien-loik-le-priol-appel-2026",
+          "title": "La condamnation de Loïk Le Priol et son appel",
+          "publisher": "Le Parisien",
+          "publishedAt": "2026-10-05",
+          "url": "https://www.leparisien.fr/faits-divers/mort-de-federico-martin-aramburu-loik-le-priol-condamne-a-26-ans-de-prison-fait-appel-05-10-2026-XAHV3QDXTFDSTOZLNWKD3YKRTA.php"
+        }
+      ],
       "position": {
         "x": 4.1,
         "y": 2.7,
@@ -106,7 +193,24 @@
       "id": "organization-generation-identitaire",
       "label": "Génération identitaire",
       "category": "organization",
+      "description": "Mouvement français d’extrême droite créé en 2012 dans la mouvance du Bloc identitaire. L’association a été dissoute par décret en mars 2021.",
       "imageUrl": "assets/nodes/generation-identitaire.webp",
+      "sources": [
+        {
+          "id": "wikipedia-generation-identitaire",
+          "title": "Génération identitaire",
+          "publisher": "Wikipédia",
+          "publishedAt": "2026-09-25",
+          "url": "https://fr.wikipedia.org/wiki/G%C3%A9n%C3%A9ration_identitaire"
+        },
+        {
+          "id": "legifrance-dissolution-generation-identitaire-2021",
+          "title": "Décret du 3 mars 2021 portant dissolution d’une association",
+          "publisher": "Légifrance",
+          "publishedAt": "2021-03-04",
+          "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000043210363"
+        }
+      ],
       "position": {
         "x": -4.2,
         "y": 3.4,
@@ -118,7 +222,17 @@
       "label": "Thaïs d’Escufon",
       "category": "person",
       "aliases": ["Thais d’Escufon", "Thais d’Escufond"],
+      "description": "Vidéaste et militante française d’extrême droite, Thaïs d’Escufon a été porte-parole de Génération identitaire.",
       "imageUrl": "assets/nodes/thais-descufon.webp",
+      "sources": [
+        {
+          "id": "wikipedia-thais-descufon",
+          "title": "Thaïs d’Escufon",
+          "publisher": "Wikipédia",
+          "publishedAt": "2026-11-13",
+          "url": "https://fr.wikipedia.org/wiki/Tha%C3%AFs_d%27Escufon"
+        }
+      ],
       "position": {
         "x": -4.8,
         "y": 4.6,
@@ -129,7 +243,17 @@
       "id": "person-kroc-blanc",
       "label": "Kroc Blanc",
       "category": "person",
+      "description": "Rappeur et vidéaste français d’extrême droite, Kroc Blanc s’est fait connaître au milieu des années 2010.",
       "imageUrl": "assets/nodes/kroc-blanc.webp",
+      "sources": [
+        {
+          "id": "wikipedia-kroc-blanc",
+          "title": "Kroc Blanc",
+          "publisher": "Wikipédia",
+          "publishedAt": "2026-10-21",
+          "url": "https://fr.wikipedia.org/wiki/Kroc_Blanc"
+        }
+      ],
       "position": {
         "x": 5.2,
         "y": 4.4,
@@ -140,7 +264,17 @@
       "id": "person-amalek",
       "label": "Amalek",
       "category": "person",
+      "description": "Rappeur de la scène d’extrême droite, Amalek a participé au clip « #JMLP » en 2015 avec Kroc Blanc et MC Amor.",
       "imageUrl": "assets/nodes/amalek.webp",
+      "sources": [
+        {
+          "id": "conspiracy-watch-portrait-amalek-2023",
+          "title": "Portrait d’Amalek",
+          "publisher": "Conspiracy Watch",
+          "publishedAt": "2023",
+          "url": "https://www.conspiracywatch.info/qui-est-amalek-le-rappeur-dextreme-droite-recemment-mis-en-examen.html"
+        }
+      ],
       "position": {
         "x": 6.2,
         "y": 2.6,
@@ -151,7 +285,24 @@
       "id": "person-mc-amor",
       "label": "MC Amor",
       "category": "person",
+      "description": "Rappeur, MC Amor a publié « Crise de foi » en 2015. La même année, il a participé au clip « #JMLP » avec Kroc Blanc et Amalek.",
       "imageUrl": "assets/nodes/mc-amor.webp",
+      "sources": [
+        {
+          "id": "lastfm-mc-amor-discographie",
+          "title": "« Crise de foi » dans la discographie de MC Amor",
+          "publisher": "Last.fm",
+          "publishedAt": "2015",
+          "url": "https://www.last.fm/fr/music/Mc%2BAmor"
+        },
+        {
+          "id": "figaro-jmlp-2015",
+          "title": "Du rap ultra-nationaliste pour célébrer Jean-Marie Le Pen",
+          "publisher": "Le Figaro",
+          "publishedAt": "2015-06-12",
+          "url": "https://www.lefigaro.fr/politique/le-scan/insolites/2015/06/12/25007-20150612ARTFIG00032-du-rap-ultra-nationaliste-pour-celebrer-jean-marie-le-pen.php"
+        }
+      ],
       "position": {
         "x": 6.3,
         "y": 5.5,
@@ -162,7 +313,7 @@
       "id": "person-brenton-tarrant",
       "label": "Brenton Tarrant",
       "category": "person",
-      "description": "Condamné à perpétuité pour l’attentat terroriste d’extrême droite du 15 mars 2019 contre deux mosquées à Christchurch.",
+      "description": "Suprémaciste blanc australien, Brenton Tarrant a commis les attentats de Christchurch, qui ont fait 51 morts en 2019. Il a été condamné à perpétuité sans libération conditionnelle en 2020.",
       "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Brenton_Tarrant_in_Turkiye.png/330px-Brenton_Tarrant_in_Turkiye.png",
       "sources": [
         {
@@ -171,6 +322,13 @@
           "publisher": "Courts of New Zealand",
           "publishedAt": "2020-08-27",
           "url": "https://www.courtsofnz.govt.nz/cases/r-v-tarrant-1"
+        },
+        {
+          "id": "wikipedia-brenton-tarrant",
+          "title": "Brenton Tarrant",
+          "publisher": "Wikipédia",
+          "publishedAt": "2026-08-01",
+          "url": "https://fr.wikipedia.org/wiki/Brenton_Tarrant"
         }
       ]
     }
