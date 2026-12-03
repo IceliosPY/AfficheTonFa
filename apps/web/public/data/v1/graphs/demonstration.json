@@ -264,15 +264,89 @@
       "id": "person-amalek",
       "label": "Amalek",
       "category": "person",
-      "description": "Rappeur de la scène d’extrême droite, Amalek a participé au clip « #JMLP » en 2015 avec Kroc Blanc et MC Amor.",
+      "description": "Pierre-Marie Payet, dit Amalek, est un rappeur de la scène d’extrême droite. En 2015, il a participé au clip « #JMLP » avec Kroc Blanc et MC Amor.",
       "imageUrl": "assets/nodes/amalek.webp",
+      "informationSections": [
+        {
+          "id": "parcours-judiciaire",
+          "title": "Parcours judiciaire",
+          "items": [
+            {
+              "label": "20 octobre 2014 · Amiens",
+              "value": "Condamné en appel à cinq mois de prison ferme, notamment pour provocation à la haine raciale. Le 17 novembre 2015, la Cour de cassation déclare son pourvoi irrecevable car déposé hors délai."
+            },
+            {
+              "label": "13 mars 2018 · Paris",
+              "value": "Le tribunal correctionnel le condamne par défaut à huit mois de prison ferme pour complicité de provocation à la haine en raison de l’origine. Le MRAP signale un appel en 2019, dont l’issue reste à confirmer."
+            },
+            {
+              "label": "2020 · Deux chansons",
+              "value": "Conspiracy Watch rapporte une peine de six mois de prison ferme pour deux chansons aux paroles antisémites et homophobes. La Ligue des droits de l’homme confirme les poursuites. Le jugement reste à retrouver."
+            },
+            {
+              "label": "31 août 2021 · Le Puy-en-Velay",
+              "value": "Le tribunal correctionnel le condamne à six mois de prison, dont trois ferme, pour violation de domicile."
+            },
+            {
+              "label": "Décembre 2022 · Carcassonne",
+              "value": "Le tribunal correctionnel le condamne à neuf mois de prison aménageables pour avoir diffusé une vidéo intime sans consentement."
+            },
+            {
+              "label": "23 juin 2023 · Paris",
+              "value": "Mis en examen dans une enquête sur la diffusion de contenus antisémites et homophobes sur Telegram. Les sources consultées s’arrêtent à la mise en examen."
+            }
+          ]
+        }
+      ],
       "sources": [
         {
           "id": "conspiracy-watch-portrait-amalek-2023",
           "title": "Portrait d’Amalek",
           "publisher": "Conspiracy Watch",
-          "publishedAt": "2023",
+          "publishedAt": "2023-06-30",
           "url": "https://www.conspiracywatch.info/qui-est-amalek-le-rappeur-dextreme-droite-recemment-mis-en-examen.html"
+        },
+        {
+          "id": "cour-de-cassation-amalek-2015",
+          "title": "Arrêt du 17 novembre 2015 (n° 14-87.279)",
+          "publisher": "Cour de cassation",
+          "publishedAt": "2015-11-17",
+          "url": "https://www.legifrance.gouv.fr/juri/id/JURITEXT000031505889"
+        },
+        {
+          "id": "mrap-amalek-audience-appel-2019",
+          "title": "L’audience d’appel du 4 juillet 2019",
+          "publisher": "MRAP",
+          "publishedAt": "2019",
+          "url": "https://mrap.fr/IMG/pdf/newsletter_8_juillet_aout_sept_2019_.pdf#page=3"
+        },
+        {
+          "id": "ldh-amalek-rapport-juridique-2015",
+          "title": "Plainte et poursuites concernant deux chansons d’Amalek",
+          "publisher": "Ligue des droits de l’homme",
+          "publishedAt": "2016",
+          "url": "https://www.ldh-france.org/wp-content/uploads/2016/06/Rapport-juridique-2015.pdf#page=17"
+        },
+        {
+          "id": "marianne-amalek-violation-domicile-2021",
+          "title": "Les condamnations de 2014 et 2021",
+          "publisher": "Marianne",
+          "publishedAt": "2021-09-17",
+          "url": "https://www.marianne.net/societe/police-et-justice/il-voulait-etre-violent-le-rappeur-dextreme-droite-amalek-incarcere-pour-violation-de-domicile"
+        },
+        {
+          "id": "ladepeche-amalek-condamnation-2022",
+          "title": "La condamnation pour diffusion d’une vidéo intime",
+          "publisher": "La Dépêche du Midi",
+          "publishedAt": "2022-12-15",
+          "url": "https://www.ladepeche.fr/2022/12/15/limoux-9-mois-pour-avoir-diffuse-la-sextape-de-lex-depute-maire-10869603.php"
+        },
+        {
+          "id": "afp-amalek-mise-en-examen-2023",
+          "title": "La mise en examen dans l’affaire Telegram",
+          "publisher": "AFP",
+          "publishedAt": "2023-06-26",
+          "url": "https://fr.timesofisrael.com/propos-homophobes-et-antisemites-sur-telegram-deux-mises-en-examen-a-paris/"
         }
       ],
       "position": {

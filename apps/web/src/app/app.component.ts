@@ -114,14 +114,12 @@ type ViewMode = typeof viewOptions[number]['id'];
                   </ul>
                 </section>
               </div>
-              <ng-container *ngIf="viewMode !== 'mind'">
-                <section class="detail-section" *ngFor="let section of node.informationSections">
-                  <h3>{{ section.title }}</h3>
-                  <dl class="information-list">
-                    <div *ngFor="let item of section.items"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
-                  </dl>
-                </section>
-              </ng-container>
+              <section class="detail-section" *ngFor="let section of node.informationSections">
+                <h3>{{ section.title }}</h3>
+                <dl class="information-list">
+                  <div *ngFor="let item of section.items"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
+                </dl>
+              </section>
               <ng-container *ngTemplateOutlet="detailSources; context: { $implicit: node.sources }"></ng-container>
             </ng-container>
             <ng-container *ngIf="selectedEdge as edge">
