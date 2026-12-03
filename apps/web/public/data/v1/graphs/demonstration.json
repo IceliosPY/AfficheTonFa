@@ -157,6 +157,21 @@
         "y": 5.5,
         "rotation": -0.012
       }
+    },
+    {
+      "id": "person-brenton-tarrant",
+      "label": "Brenton Tarrant",
+      "category": "person",
+      "description": "Condamné à perpétuité pour l’attentat terroriste d’extrême droite du 15 mars 2019 contre deux mosquées à Christchurch.",
+      "sources": [
+        {
+          "id": "nz-high-court-tarrant-2020",
+          "title": "Jugement de la Haute Cour de Nouvelle-Zélande, R v Tarrant",
+          "publisher": "Courts of New Zealand",
+          "publishedAt": "2020-08-27",
+          "url": "https://www.courtsofnz.govt.nz/cases/r-v-tarrant-1"
+        }
+      ]
     }
   ],
   "edges": [
@@ -423,6 +438,31 @@
           "publisher": "Le Figaro",
           "publishedAt": "2015-06-12",
           "url": "https://www.lefigaro.fr/politique/le-scan/insolites/2015/06/12/25007-20150612ARTFIG00032-du-rap-ultra-nationaliste-pour-celebrer-jean-marie-le-pen.php"
+        }
+      ],
+      "color": "#f02f7d"
+    },
+    {
+      "id": "rel-brenton-tarrant-generation-identitaire",
+      "source": "person-brenton-tarrant",
+      "target": "organization-generation-identitaire",
+      "type": "documentary",
+      "label": "Dons à Génération identitaire",
+      "description": "En septembre 2017, Brenton Tarrant a fait plusieurs dons à Génération identitaire. La commission d’enquête néo-zélandaise a relevé que l’association lui a remboursé l’un de ces versements.",
+      "sources": [
+        {
+          "id": "royal-commission-christchurch-donations-2020",
+          "title": "Rapport d’enquête sur l’attentat de Christchurch, section 4.7 sur les dons",
+          "publisher": "Commission royale d’enquête (Nouvelle-Zélande)",
+          "publishedAt": "2020",
+          "url": "https://christchurchattack.royalcommission.nz/the-report/firearms-licensing/general-life-in-new-zealand"
+        },
+        {
+          "id": "conseil-etat-generation-identitaire-451741",
+          "title": "Décision n° 451741 sur la dissolution de Génération identitaire, point 9",
+          "publisher": "Conseil d’État",
+          "publishedAt": "2021-07-02",
+          "url": "https://www.conseil-etat.fr/fr/arianeweb/CE/decision/2021-07-02/451741"
         }
       ],
       "color": "#f02f7d"
