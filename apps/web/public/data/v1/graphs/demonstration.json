@@ -163,6 +163,7 @@
       "label": "Brenton Tarrant",
       "category": "person",
       "description": "Condamné à perpétuité pour l’attentat terroriste d’extrême droite du 15 mars 2019 contre deux mosquées à Christchurch.",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Brenton_Tarrant_in_Turkiye.png/330px-Brenton_Tarrant_in_Turkiye.png",
       "sources": [
         {
           "id": "nz-high-court-tarrant-2020",
@@ -448,7 +449,7 @@
       "target": "organization-generation-identitaire",
       "type": "documentary",
       "label": "Dons à Génération identitaire",
-      "description": "En septembre 2017, Brenton Tarrant a fait plusieurs dons à Génération identitaire. La commission d’enquête néo-zélandaise a relevé que l’association lui a remboursé l’un de ces versements.",
+      "description": "En septembre 2017, Brenton Tarrant a fait plusieurs dons à Génération identitaire, dont un remboursé par l’association. En avril 2019, le directeur de Tracfin l’a présenté comme « membre bienfaiteur » et a fait état d’une cotisation et d’un virement de 1 000 €.",
       "sources": [
         {
           "id": "royal-commission-christchurch-donations-2020",
@@ -456,6 +457,13 @@
           "publisher": "Commission royale d’enquête (Nouvelle-Zélande)",
           "publishedAt": "2020",
           "url": "https://christchurchattack.royalcommission.nz/the-report/firearms-licensing/general-life-in-new-zealand"
+        },
+        {
+          "id": "assemblee-nationale-tracfin-dalles-2019",
+          "title": "Audition de Bruno Dalles, directeur de Tracfin, le 11 avril 2019",
+          "publisher": "Assemblée nationale",
+          "publishedAt": "2019",
+          "url": "https://www.assemblee-nationale.fr/dyn/opendata/RAPPANR5L15B2006.html#:~:text=membre%20bienfaiteur"
         },
         {
           "id": "conseil-etat-generation-identitaire-451741",
