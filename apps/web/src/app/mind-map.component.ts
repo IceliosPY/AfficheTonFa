@@ -4,7 +4,7 @@ import { calculateMindMapLayout } from '@affichetonfa/board-core';
 import type { BoardFilters, GraphEdge, GraphNode, InvestigationGraph, NodeCategory } from '@affichetonfa/shared-types';
 import {
   AdditiveBlending, Box3, BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, FogExp2,
-  LineBasicMaterial, LineSegments, PerspectiveCamera, Points, PointsMaterial, Raycaster, Scene,
+  LineBasicMaterial, LineSegments, MathUtils, PerspectiveCamera, Points, PointsMaterial, Raycaster, Scene,
   Sphere, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -16,6 +16,24 @@ const categoryColors: Record<NodeCategory, string> = {
 const categoryTextColors: Record<NodeCategory, string> = {
   organization: '#f2a39d', person: '#a9dadd', case: '#f1cf91', event: '#c6b6e4', document: '#c4ce9f',
 };
+
+const portraitHoldDelay = 250;
+const portraitDragThreshold = 6;
+const portraitDragMargin = 30;
+
+export type MindMapOffset = readonly [number, number, number];
+export interface MindMapMove { id: string; offset: MindMapOffset; }
+
+interface PortraitPress {
+  id: string;
+  element: HTMLButtonElement;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  startPosition: Vector3;
+  timer: number;
+  dragging: boolean;
+}
 
 @Component({
   selector: 'atf-mind-map',
@@ -57,8 +75,10 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() selectedNodeId?: string;
   @Input() selectedEdgeId?: string;
   @Input() labelMode: 'nearby' | 'always' = 'nearby';
+  @Input() positionOffsets: ReadonlyMap<string, MindMapOffset> = new Map();
   @Output() readonly nodeSelected = new EventEmitter<GraphNode | null>();
   @Output() readonly edgeSelected = new EventEmitter<GraphEdge | null>();
+  @Output() readonly nodeMoved = new EventEmitter<MindMapMove>();
   readonly focusedNode = signal<GraphNode | null>(null);
 
   private readonly scene = new Scene();
@@ -74,10 +94,10 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private initialized = false;
   private layout?: ReturnType<typeof calculateMindMapLayout>;
   private wideLayout = false;
-  private edgeIds: string[] = [];
+  private pointIds: string[] = [];
+  private visibleEdges: GraphEdge[] = [];
   private nodePositions = new Map<string, Vector3>();
-  private defaultCamera = new Vector3(7, 5, 12);
-  private defaultTarget = new Vector3();
+  private portraitPress?: PortraitPress;
   private defaultDistance = 14;
   private cameraTransition?: { from: Vector3; to: Vector3; targetFrom: Vector3; targetTo: Vector3; startedAt: number };
   private readonly nodeVisualElements = new Map<string, HTMLButtonElement>();
@@ -88,7 +108,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.scene.background = new Color('#211238');
     this.renderer = new WebGLRenderer({ canvas: this.canvas.nativeElement, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); this.renderer.outputColorSpace = SRGBColorSpace;
-    this.camera.position.copy(this.defaultCamera);
+    this.camera.position.set(7, 5, 12);
     this.controls = new OrbitControls(this.camera, this.canvas.nativeElement);
     this.controls.enableDamping = true; this.controls.dampingFactor = .065; this.controls.enableRotate = true;
     this.controls.minPolarAngle = 0; this.controls.maxPolarAngle = Math.PI;
@@ -102,7 +122,8 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['graph']) this.layout = undefined;
-    const fitView = Boolean(changes['graph'] || changes['filters']);
+    const resetPositions = changes['positionOffsets'] && !this.positionOffsets.size;
+    const fitView = Boolean(changes['graph'] || changes['filters'] || resetPositions);
     if (this.initialized) this.rebuildGraph(fitView, fitView || Boolean(changes['selectedNodeId']));
   }
 
@@ -115,12 +136,9 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   resetView(): void {
-    if (this.focusedNode()) {
-      this.focusedNode.set(null);
-      this.rebuildGraph();
-    }
-    this.cameraTransition = undefined;
-    this.camera.position.copy(this.defaultCamera); this.controls?.target.copy(this.defaultTarget); this.controls?.update();
+    this.focusedNode.set(null);
+    this.rebuildGraph(false);
+    this.fitCamera([...this.nodePositions.values()]);
     this.nodeSelected.emit(null);
   }
 
@@ -142,7 +160,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   zoomBy(factor: number): void {
-    if (!this.controls) return;
+    if (!this.controls?.enabled) return;
     this.cameraTransition = undefined;
     const offset = this.camera.position.clone().sub(this.controls.target).multiplyScalar(1 / factor);
     const distance = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, offset.length()));
@@ -184,15 +202,19 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       const position = layout.get(node.id); const z = (this.hash(node.id) / 0xffffffff - .5) * depth * 2;
       return [node.id, new Vector3((position?.x ?? 0) * .02, -(position?.y ?? 0) * .02, z)];
     }));
-    this.nodePositions = new Map([...positions].filter(([id]) => visibleIds.has(id)));
+    this.nodePositions = new Map([...positions].filter(([id]) => visibleIds.has(id)).map(([id, position]) => {
+      const offset = this.positionOffsets.get(id);
+      return [id, offset ? position.clone().add(new Vector3(...offset)) : position];
+    }));
 
-    const pointPositions = visibleNodes.flatMap(({ id }) => this.nodePositions.get(id)?.toArray() ?? [0, 0, 0]);
+    this.pointIds = visibleNodes.map(({ id }) => id);
+    const pointPositions = this.pointIds.flatMap((id) => this.nodePositions.get(id)?.toArray() ?? [0, 0, 0]);
     const pointColors = visibleNodes.flatMap((node) => new Color(node.id === this.selectedNodeId ? '#efffff' : categoryColors[node.category]).toArray());
     const pointGeometry = new BufferGeometry(); pointGeometry.setAttribute('position', new Float32BufferAttribute(pointPositions, 3)); pointGeometry.setAttribute('color', new Float32BufferAttribute(pointColors, 3));
     const pointMaterial = new PointsMaterial({ size: 30, sizeAttenuation: false, map: this.pointTexture, alphaTest: .08, transparent: true, vertexColors: true, blending: AdditiveBlending, depthWrite: false });
     this.pointCloud = new Points(pointGeometry, pointMaterial); this.scene.add(this.pointCloud);
 
-    this.edgeIds = visibleEdges.map((edge) => edge.id);
+    this.visibleEdges = visibleEdges;
     const linePositions: number[] = []; const lineColors: number[] = [];
     for (const edge of visibleEdges) {
       const source = this.nodePositions.get(edge.source); const target = this.nodePositions.get(edge.target); if (!source || !target) continue;
@@ -203,6 +225,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.edgeLines = new LineSegments(lineGeometry, new LineBasicMaterial({ vertexColors: true, transparent: true, opacity: this.selectedEdgeId ? .86 : .6, depthWrite: false }));
     this.scene.add(this.edgeLines);
     this.createNodeVisuals(visibleNodes);
+    // Keep the same starting camera when reopening a rearranged map.
     if (fitView) this.fitCamera([...positions.values()]);
     if (hasFocus && (fitView || selection)) this.frameFocusedPortraits();
     this.updateNodeVisuals();
@@ -229,16 +252,17 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const box = new Box3().setFromPoints(values); const centre = box.getCenter(new Vector3()); const sphere = box.getBoundingSphere(new Sphere()); const radius = Math.max(2.8, sphere.radius);
     const direction = new Vector3(.32, .23, 1).normalize();
     const distance = Math.max(radius / Math.tan(this.camera.fov * Math.PI / 360) * 1.35, this.distanceToFit(values, centre, direction));
-    this.defaultTarget.copy(centre); this.defaultCamera.copy(centre).addScaledVector(direction, distance);
     this.camera.near = Math.max(.02, distance / 500); this.camera.far = distance * 20; this.camera.updateProjectionMatrix();
     this.controls.minDistance = Math.max(.5, radius * .22); this.controls.maxDistance = distance * 8;
-    this.defaultDistance = distance; this.scene.fog = new FogExp2('#211238', .055 / radius); this.camera.position.copy(this.defaultCamera); this.controls.target.copy(centre); this.controls.update();
+    this.defaultDistance = distance; this.scene.fog = new FogExp2('#211238', .055 / radius);
+    this.camera.position.copy(centre).addScaledVector(direction, distance); this.controls.target.copy(centre); this.controls.update();
   }
 
   private clearGraph(): void {
+    this.clearPortraitPress();
     if (this.pointCloud) { this.scene.remove(this.pointCloud); this.pointCloud.geometry.dispose(); this.pointCloud.material.dispose(); this.pointCloud = undefined; }
     if (this.edgeLines) { this.scene.remove(this.edgeLines); this.edgeLines.geometry.dispose(); this.edgeLines.material.dispose(); this.edgeLines = undefined; }
-    this.edgeIds = []; this.nodePositions.clear(); this.clearZoomLabels(); this.clearNodeVisuals();
+    this.pointIds = []; this.visibleEdges = []; this.nodePositions.clear(); this.clearZoomLabels(); this.clearNodeVisuals();
   }
 
   private resize(): void {
@@ -249,14 +273,17 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.wideLayout = wideLayout;
       this.layout = undefined;
       if (this.initialized) this.rebuildGraph();
-    } else if (this.focusedNode()) {
+    } else if (this.focusedNode() && !this.portraitPress?.dragging) {
       this.frameFocusedPortraits();
     }
     this.updateNodeVisuals(); this.updateZoomLabels();
   }
 
   private animate = (): void => {
-    if (!this.initialized || !this.renderer) return; this.animationFrame = requestAnimationFrame(this.animate); this.updateCameraTransition(); this.controls?.update(); this.renderer.render(this.scene, this.camera);
+    if (!this.initialized || !this.renderer) return;
+    this.animationFrame = requestAnimationFrame(this.animate);
+    if (this.controls?.enabled) { this.updateCameraTransition(); this.controls.update(); }
+    this.renderer.render(this.scene, this.camera);
     this.updateNodeVisuals(); this.updateZoomLabels();
   };
 
@@ -268,14 +295,24 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       visual.type = 'button';
       visual.title = node.label;
       visual.setAttribute('aria-label', 'Voir les relations de ' + node.label);
+      visual.setAttribute('aria-description', 'Maintenez la bulle appuyée pour la déplacer.');
       visual.setAttribute('aria-pressed', String(node.id === this.selectedNodeId));
-      visual.addEventListener('click', () => {
+      visual.addEventListener('pointerdown', (event) => this.pressPortrait(event, node.id, visual));
+      visual.addEventListener('pointermove', (event) => this.dragPortrait(event));
+      visual.addEventListener('pointerup', (event) => this.finishPortraitPress(event, true));
+      visual.addEventListener('pointercancel', (event) => this.finishPortraitPress(event, false));
+      visual.addEventListener('lostpointercapture', (event) => this.finishPortraitPress(event, false));
+      visual.addEventListener('contextmenu', (event) => {
+        if (event.pointerType === 'touch' || this.portraitPress?.element === visual) event.preventDefault();
+      });
+      visual.addEventListener('click', (event) => {
+        if (event.detail && visual.dataset['dragged']) return;
         if (node.id === this.selectedNodeId) this.frameFocusedPortraits();
         this.nodeSelected.emit(node);
       });
       Object.assign(visual.style, {
         position: 'absolute', left: '0', top: '0', width: '64px', height: '64px', borderRadius: '50%', boxSizing: 'border-box',
-        padding: '0', cursor: 'pointer', pointerEvents: 'auto', touchAction: 'manipulation',
+        padding: '0', cursor: 'grab', pointerEvents: 'auto', touchAction: 'none', userSelect: 'none', webkitTouchCallout: 'none',
         border: `3px solid ${color}`, background: node.category === 'organization' ? '#f5f2e9' : '#211238',
         boxShadow: focused ? `0 0 0 3px #ffe1ed, 0 0 24px ${color}` : `0 0 0 2px #211238, 0 0 20px ${color}a8`, overflow: 'hidden', willChange: 'transform',
       });
@@ -296,6 +333,101 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
   }
 
+  private pressPortrait(event: PointerEvent, id: string, element: HTMLButtonElement): void {
+    const position = this.nodePositions.get(id);
+    if (event.button !== 0 || !event.isPrimary || !position || this.portraitPress) return;
+    delete element.dataset['dragged'];
+    element.setPointerCapture(event.pointerId);
+    this.portraitPress = {
+      id, element, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
+      startPosition: position.clone(), dragging: false,
+      timer: window.setTimeout(() => this.startPortraitDrag(), portraitHoldDelay),
+    };
+  }
+
+  private startPortraitDrag(): void {
+    const press = this.portraitPress;
+    if (!press) return;
+    window.clearTimeout(press.timer);
+    press.dragging = true;
+    press.element.dataset['dragged'] = 'true';
+    press.element.style.cursor = 'grabbing';
+    press.element.style.outline = '2px solid #ffe1ed';
+    this.cameraTransition = undefined;
+    if (this.controls) this.controls.enabled = false;
+  }
+
+  private dragPortrait(event: PointerEvent): void {
+    const press = this.portraitPress;
+    if (!press || press.pointerId !== event.pointerId) return;
+    const dx = event.clientX - press.startX;
+    const dy = event.clientY - press.startY;
+    if (!press.dragging) {
+      if (Math.hypot(dx, dy) < portraitDragThreshold) return;
+      this.startPortraitDrag();
+    }
+
+    const { width, height } = this.canvas.nativeElement.getBoundingClientRect();
+    if (!width || !height) return;
+    // Keep the original depth in the camera view so the portrait follows the pointer.
+    const position = press.startPosition.clone().project(this.camera);
+    const maxX = Math.max(0, 1 - 2 * portraitDragMargin / width);
+    const maxY = Math.max(0, 1 - 2 * portraitDragMargin / height);
+    position.x = MathUtils.clamp(position.x + 2 * dx / width, -maxX, maxX);
+    position.y = MathUtils.clamp(position.y - 2 * dy / height, -maxY, maxY);
+    this.movePortrait(press.id, position.unproject(this.camera));
+  }
+
+  private finishPortraitPress(event: PointerEvent, drop: boolean): void {
+    const press = this.portraitPress;
+    if (!press || press.pointerId !== event.pointerId) return;
+    const position = this.nodePositions.get(press.id);
+    this.clearPortraitPress();
+    if (!press.dragging || !position) return;
+    if (!drop) {
+      this.movePortrait(press.id, press.startPosition);
+      return;
+    }
+
+    const offset = position.clone().sub(press.startPosition);
+    if (!offset.lengthSq()) return;
+    const previousOffset = this.positionOffsets.get(press.id);
+    if (previousOffset) offset.add(new Vector3(...previousOffset));
+    this.nodeMoved.emit({ id: press.id, offset: offset.toArray() });
+  }
+
+  private clearPortraitPress(): void {
+    const press = this.portraitPress;
+    if (!press) return;
+    this.portraitPress = undefined;
+    window.clearTimeout(press.timer);
+    press.element.style.cursor = 'grab';
+    press.element.style.outline = '';
+    if (press.dragging && this.controls) this.controls.enabled = true;
+    if (press.element.hasPointerCapture(press.pointerId)) press.element.releasePointerCapture(press.pointerId);
+  }
+
+  private movePortrait(id: string, position: Vector3): void {
+    this.nodePositions.set(id, position);
+    const points = this.pointCloud?.geometry;
+    if (points) {
+      const vertices = points.getAttribute('position');
+      vertices.setXYZ(this.pointIds.indexOf(id), position.x, position.y, position.z);
+      vertices.needsUpdate = true;
+      points.computeBoundingSphere();
+    }
+    const lines = this.edgeLines?.geometry;
+    if (lines) {
+      const vertices = lines.getAttribute('position');
+      this.visibleEdges.forEach((edge, index) => {
+        if (edge.source === id) vertices.setXYZ(index * 2, position.x, position.y, position.z);
+        if (edge.target === id) vertices.setXYZ(index * 2 + 1, position.x, position.y, position.z);
+      });
+      vertices.needsUpdate = true;
+      lines.computeBoundingSphere();
+    }
+  }
+
   private updateNodeVisuals(): void {
     const width = this.host.nativeElement.clientWidth; const height = this.host.nativeElement.clientHeight;
     const viewportScale = Math.min(width < 600 ? .81 : .93, height / 540);
@@ -310,7 +442,8 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       const selectedScale = id === this.selectedNodeId || id === focusedId ? 1.18 : 1;
       const scale = Math.max(.7, perspectiveScale * selectedScale * viewportScale);
       element.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${scale})`;
-      element.style.zIndex = id === focusedId ? '1001' : `${Math.round(1000 - (projected.z + 1) * 500)}`;
+      const dragging = this.portraitPress?.dragging && this.portraitPress.id === id;
+      element.style.zIndex = dragging ? '1002' : id === focusedId ? '1001' : `${Math.round(1000 - (projected.z + 1) * 500)}`;
     }
   }
 
@@ -366,12 +499,12 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (event.buttons) this.cameraTransition = undefined;
   };
   private readonly onPortraitWheel = (event: WheelEvent): void => {
-    if (!this.canvas.nativeElement.dispatchEvent(new WheelEvent('wheel', event))) event.preventDefault();
+    if (!this.controls?.enabled || !this.canvas.nativeElement.dispatchEvent(new WheelEvent('wheel', event))) event.preventDefault();
   };
   private readonly onClick = (event: PointerEvent): void => {
     if (this.edgeLines) {
-      const lineHit = this.pick(event, this.edgeLines); const segment = lineHit?.index; const edgeId = segment === undefined ? undefined : this.edgeIds[Math.floor(segment / 2)];
-      const edge = this.graph?.edges.find((item) => item.id === edgeId);
+      const segment = this.pick(event, this.edgeLines)?.index;
+      const edge = segment === undefined ? undefined : this.visibleEdges[Math.floor(segment / 2)];
       if (edge) { this.edgeSelected.emit(edge); return; }
     }
     this.nodeSelected.emit(null); this.edgeSelected.emit(null);

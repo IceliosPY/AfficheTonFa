@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { StaticJsonDataProvider } from '@affichetonfa/board-core';
 import type { BoardFilters, GraphEdge, GraphNode, InvestigationGraph, NodeCategory } from '@affichetonfa/shared-types';
 import { BoardCanvasComponent } from './board-canvas.component';
-import { MindMapComponent } from './mind-map.component';
+import { MindMapComponent, type MindMapMove, type MindMapOffset } from './mind-map.component';
 import { matchesNodeQuery } from './node-search';
 
 const categoryLabels: Record<NodeCategory, string> = {
@@ -12,6 +12,7 @@ const categoryLabels: Record<NodeCategory, string> = {
 };
 
 const boardViewEnabled = false;
+const mindMapOffsetsKey = 'atf.mindMapOffsets';
 const viewOptions = [
   { id: 'mind', label: 'Carte mentale', description: 'Réseau de points en trois dimensions.' },
   { id: 'board', label: 'Tableau 3D', description: 'Fiches épinglées sur le tableau.' },
@@ -63,7 +64,10 @@ type ViewMode = typeof viewOptions[number]['id'];
             <span>{{ graph?.nodes?.length || 0 }} FICHES</span>
             <span>● CARTE PERSONNELLE EN ÉVOLUTION</span>
           </div>
-          <atf-mind-map #mindMap *ngIf="viewMode === 'mind'" [graph]="graph" [filters]="filters" [selectedNodeId]="selectedNode?.id" [selectedEdgeId]="selectedEdge?.id" [labelMode]="mindMapLabelMode" (nodeSelected)="selectNode($event)" (edgeSelected)="selectEdge($event)"></atf-mind-map>
+          <atf-mind-map #mindMap *ngIf="viewMode === 'mind'" [graph]="graph" [filters]="filters"
+            [selectedNodeId]="selectedNode?.id" [selectedEdgeId]="selectedEdge?.id" [labelMode]="mindMapLabelMode"
+            [positionOffsets]="mindMapOffsets" (nodeMoved)="moveMindMapNode($event)"
+            (nodeSelected)="selectNode($event)" (edgeSelected)="selectEdge($event)"></atf-mind-map>
           <atf-board-canvas #board *ngIf="boardViewEnabled && viewMode === 'board'" [filters]="filters" [selectedNodeId]="selectedNode?.id" (graphLoaded)="onGraph($event)" (nodeSelected)="selectNode($event)" (edgeSelected)="selectEdge($event)"></atf-board-canvas>
           <section class="document-view" *ngIf="viewMode === 'document'" aria-label="Portraits par ordre alphabétique">
             <button class="document-card" *ngFor="let node of filteredNodes" type="button" (click)="selectNode(node)" [attr.aria-pressed]="selectedNode?.id === node.id">
@@ -76,7 +80,7 @@ type ViewMode = typeof viewOptions[number]['id'];
             </button>
             <p class="document-empty" *ngIf="graph && filteredNodes.length === 0">Aucune fiche ne correspond à la recherche.</p>
           </section>
-          <div class="controls-hint" *ngIf="viewMode === 'mind' && !selectedNode && !selectedEdge">glisser pour se déplacer · cliquer sur un portrait pour suivre ses liens</div>
+          <div class="controls-hint" *ngIf="viewMode === 'mind' && !selectedNode && !selectedEdge">maintenir une bulle pour la déplacer · cliquer pour ouvrir sa fiche</div>
           <div class="controls-hint" *ngIf="boardViewEnabled && viewMode === 'board'"><kbd>⇧</kbd> + glisser une fiche · molette pour zoomer · flèches au clavier</div>
         </div>
 
@@ -184,6 +188,19 @@ type ViewMode = typeof viewOptions[number]['id'];
                 </button>
               </div>
             </section>
+            <section *ngIf="settingsSection === 'display'">
+              <h3>Positions des bulles</h3>
+              <p>Maintenez une bulle appuyée, puis faites-la glisser.</p>
+              <div class="setting-options" role="radiogroup" aria-label="Positions des bulles au démarrage">
+                <button type="button" role="radio" [attr.aria-checked]="rememberMindMapPositions" [class.selected]="rememberMindMapPositions" (click)="setRememberMindMapPositions(true)">
+                  <span>Conserver les positions</span><small>La disposition est enregistrée dans ce navigateur.</small>
+                </button>
+                <button type="button" role="radio" [attr.aria-checked]="!rememberMindMapPositions" [class.selected]="!rememberMindMapPositions" (click)="setRememberMindMapPositions(false)">
+                  <span>Revenir à l’origine au démarrage</span><small>Les déplacements restent visibles pendant cette visite.</small>
+                </button>
+              </div>
+              <p class="storage-message" *ngIf="mindMapStorageError" role="status">Le navigateur n’a pas pu enregistrer ce réglage.</p>
+            </section>
             <section *ngIf="settingsSection === 'navigation'">
               <span class="settings-section-number">02 / NAVIGATION</span>
               <h3>Vue au démarrage</h3>
@@ -234,6 +251,9 @@ export class AppComponent implements OnInit {
   settingsOpen = false;
   settingsSection: 'display' | 'navigation' = 'display';
   mindMapLabelMode: 'nearby' | 'always' = 'nearby';
+  mindMapOffsets = new Map<string, MindMapOffset>();
+  rememberMindMapPositions = false;
+  mindMapStorageError = false;
   defaultViewMode: ViewMode = 'mind';
 
   constructor(private readonly changeDetector: ChangeDetectorRef) {}
@@ -244,6 +264,18 @@ export class AppComponent implements OnInit {
       const storedView = localStorage.getItem('atf.defaultViewMode');
       const availableView = this.availableViews.find(({ id }) => id === storedView);
       if (availableView) this.defaultViewMode = this.viewMode = availableView.id;
+      const savedOffsets = localStorage.getItem(mindMapOffsetsKey);
+      const offsets: unknown = savedOffsets === null ? null : JSON.parse(savedOffsets);
+      if (Array.isArray(offsets)) {
+        this.rememberMindMapPositions = true;
+        for (const entry of offsets) {
+          if (!Array.isArray(entry)) continue;
+          const [id, offset] = entry;
+          if (typeof id === 'string' && Array.isArray(offset) && offset.length === 3 && offset.every(Number.isFinite)) {
+            this.mindMapOffsets.set(id, [offset[0], offset[1], offset[2]]);
+          }
+        }
+      }
     } catch { /* Le stockage peut être désactivé par le navigateur. */ }
     void this.loadGraph();
   }
@@ -299,6 +331,21 @@ export class AppComponent implements OnInit {
     this.mindMapLabelMode = mode;
     try { localStorage.setItem('atf.mindMapLabelMode', mode); } catch { /* Le réglage reste actif pour la session. */ }
   }
+  moveMindMapNode({ id, offset }: MindMapMove): void {
+    this.mindMapOffsets = new Map(this.mindMapOffsets).set(id, offset);
+    if (this.rememberMindMapPositions) this.saveMindMapOffsets();
+  }
+  setRememberMindMapPositions(remember: boolean): void {
+    this.rememberMindMapPositions = remember;
+    this.saveMindMapOffsets();
+  }
+  private saveMindMapOffsets(): void {
+    try {
+      if (this.rememberMindMapPositions) localStorage.setItem(mindMapOffsetsKey, JSON.stringify([...this.mindMapOffsets]));
+      else localStorage.removeItem(mindMapOffsetsKey);
+      this.mindMapStorageError = false;
+    } catch { this.mindMapStorageError = true; }
+  }
   setDefaultViewMode(mode: ViewMode): void {
     this.defaultViewMode = mode;
     try { localStorage.setItem('atf.defaultViewMode', mode); } catch { /* Le réglage reste actif pour la session. */ }
@@ -306,6 +353,8 @@ export class AppComponent implements OnInit {
   resetSettings(): void {
     this.mindMapLabelMode = 'nearby'; this.defaultViewMode = 'mind';
     try { localStorage.removeItem('atf.mindMapLabelMode'); localStorage.removeItem('atf.defaultViewMode'); } catch { /* Le stockage peut être désactivé. */ }
+    this.mindMapOffsets = new Map();
+    this.setRememberMindMapPositions(false);
   }
   toggleCategory(category: NodeCategory): void {
     this.activeCategories.has(category) ? this.activeCategories.delete(category) : this.activeCategories.add(category);

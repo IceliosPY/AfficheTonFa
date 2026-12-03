@@ -234,9 +234,11 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .settings-menu .reset-settings { margin-top: auto; border-top: 1px solid #ffffff10; }
 .settings-content { overflow: auto; padding: 36px 34px; }
 .settings-panel section { max-width: 390px; }
+.settings-panel section + section { margin-block-start: 28px; }
 .settings-section-number { display: block; margin-bottom: 22px; color: #777168; font: 600 8px ui-monospace, monospace; letter-spacing: .15em; }
 .settings-panel h3 { margin: 0 0 8px; font: 700 20px Georgia, serif; }
 .settings-panel section > p { margin: 0 0 22px; color: #8e887e; font: 11px/1.5 system-ui, sans-serif; }
+.settings-panel section > .storage-message { margin-top: 12px; }
 .setting-options { display: grid; gap: 8px; }
 .setting-options button {
   min-height: 58px;
