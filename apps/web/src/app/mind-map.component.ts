@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, signal, SimpleChanges, ViewChild } from '@angular/core';
-import { calculateMindMapLayout } from '@affichetonfa/board-core';
-import type { BoardFilters, GraphEdge, GraphNode, InvestigationGraph, NodeCategory } from '@affichetonfa/shared-types';
+import { calculateMindMapLayout, relationSegments } from '@affichetonfa/board-core';
+import { relationParticipants, type BoardFilters, type GraphEdge, type GraphNode, type InvestigationGraph, type NodeCategory } from '@affichetonfa/shared-types';
 import {
   AdditiveBlending, Box3, BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, FogExp2,
   LineBasicMaterial, LineSegments, MathUtils, PerspectiveCamera, Points, PointsMaterial, Raycaster, Scene,
@@ -23,6 +23,13 @@ const portraitDragMargin = 30;
 
 export type MindMapOffset = readonly [number, number, number];
 export interface MindMapMove { id: string; offset: MindMapOffset; }
+
+interface DrawnRelation {
+  edge: GraphEdge;
+  participants: readonly string[];
+  firstVertex: number;
+  vertexCount: number;
+}
 
 interface PortraitPress {
   id: string;
@@ -95,7 +102,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private layout?: ReturnType<typeof calculateMindMapLayout>;
   private wideLayout = false;
   private pointIds: string[] = [];
-  private visibleEdges: GraphEdge[] = [];
+  private drawnRelations: DrawnRelation[] = [];
   private nodePositions = new Map<string, Vector3>();
   private portraitPress?: PortraitPress;
   private defaultDistance = 14;
@@ -175,7 +182,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const layout = this.layout ??= calculateMindMapLayout(graph.nodes, graph.edges, this.wideLayout ? 1.55 : 1);
     const filteredNodes = graph.nodes.filter((node) => this.nodeVisible(node));
     const filteredIds = new Set(filteredNodes.map((node) => node.id));
-    const filteredEdges = graph.edges.filter((edge) => filteredIds.has(edge.source) && filteredIds.has(edge.target) && this.edgeVisible(edge));
+    const filteredEdges = graph.edges.filter((edge) => this.edgeVisible(edge) && relationParticipants(edge).every((id) => filteredIds.has(id)));
     const selection = followSelection && this.selectedNodeId ? filteredNodes.find((node) => node.id === this.selectedNodeId) : undefined;
     if (selection) this.focusedNode.set(selection);
     const focusedId = this.focusedNode()?.id;
@@ -186,14 +193,13 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (hasFocus) {
       const firstDegreeIds = new Set([focusedId]);
       for (const edge of filteredEdges) {
-        if (edge.source === focusedId) firstDegreeIds.add(edge.target);
-        if (edge.target === focusedId) firstDegreeIds.add(edge.source);
+        const participants = relationParticipants(edge);
+        if (participants.includes(focusedId)) participants.forEach((id) => firstDegreeIds.add(id));
       }
 
-      visibleEdges = filteredEdges.filter((edge) => firstDegreeIds.has(edge.source) || firstDegreeIds.has(edge.target));
+      visibleEdges = filteredEdges.filter((edge) => relationParticipants(edge).some((id) => firstDegreeIds.has(id)));
       for (const edge of visibleEdges) {
-        visibleIds.add(edge.source);
-        visibleIds.add(edge.target);
+        relationParticipants(edge).forEach((id) => visibleIds.add(id));
       }
     }
     const visibleNodes = filteredNodes.filter((node) => visibleIds.has(node.id));
@@ -214,12 +220,17 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const pointMaterial = new PointsMaterial({ size: 30, sizeAttenuation: false, map: this.pointTexture, alphaTest: .08, transparent: true, vertexColors: true, blending: AdditiveBlending, depthWrite: false });
     this.pointCloud = new Points(pointGeometry, pointMaterial); this.scene.add(this.pointCloud);
 
-    this.visibleEdges = visibleEdges;
     const linePositions: number[] = []; const lineColors: number[] = [];
     for (const edge of visibleEdges) {
-      const source = this.nodePositions.get(edge.source); const target = this.nodePositions.get(edge.target); if (!source || !target) continue;
-      linePositions.push(...source.toArray(), ...target.toArray());
-      const color = new Color(edge.id === this.selectedEdgeId ? '#ff8aba' : '#f02f7d'); lineColors.push(...color.toArray(), ...color.toArray());
+      const participants = relationParticipants(edge);
+      const segments = relationSegments(participants.map((id) => this.nodePositions.get(id)));
+      if (!segments.length) continue;
+      this.drawnRelations.push({ edge, participants, firstVertex: linePositions.length / 3, vertexCount: segments.length * 2 });
+      const color = new Color(edge.id === this.selectedEdgeId ? '#ff8aba' : '#f02f7d').toArray();
+      for (const [start, end] of segments) {
+        linePositions.push(...start.toArray(), ...end.toArray());
+        lineColors.push(...color, ...color);
+      }
     }
     const lineGeometry = new BufferGeometry(); lineGeometry.setAttribute('position', new Float32BufferAttribute(linePositions, 3)); lineGeometry.setAttribute('color', new Float32BufferAttribute(lineColors, 3));
     this.edgeLines = new LineSegments(lineGeometry, new LineBasicMaterial({ vertexColors: true, transparent: true, opacity: this.selectedEdgeId ? .86 : .6, depthWrite: false }));
@@ -262,7 +273,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.clearPortraitPress();
     if (this.pointCloud) { this.scene.remove(this.pointCloud); this.pointCloud.geometry.dispose(); this.pointCloud.material.dispose(); this.pointCloud = undefined; }
     if (this.edgeLines) { this.scene.remove(this.edgeLines); this.edgeLines.geometry.dispose(); this.edgeLines.material.dispose(); this.edgeLines = undefined; }
-    this.pointIds = []; this.visibleEdges = []; this.nodePositions.clear(); this.clearZoomLabels(); this.clearNodeVisuals();
+    this.pointIds = []; this.drawnRelations = []; this.nodePositions.clear(); this.clearZoomLabels(); this.clearNodeVisuals();
   }
 
   private resize(): void {
@@ -326,7 +337,8 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       fallback.textContent = node.label.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toLocaleUpperCase('fr');
       Object.assign(fallback.style, {
         display: node.imageUrl ? 'none' : 'grid', width: '100%', height: '100%', placeItems: 'center',
-        color: categoryTextColors[node.category], font: '700 15px ui-sans-serif,system-ui,sans-serif',
+        color: node.category === 'organization' ? '#80342f' : categoryTextColors[node.category],
+        font: '700 15px ui-sans-serif,system-ui,sans-serif',
       });
       image.addEventListener('error', () => { image.style.display = 'none'; fallback.style.display = 'grid'; });
       visual.append(image, fallback); this.nodeVisuals.nativeElement.append(visual); this.nodeVisualElements.set(node.id, visual);
@@ -419,10 +431,14 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const lines = this.edgeLines?.geometry;
     if (lines) {
       const vertices = lines.getAttribute('position');
-      this.visibleEdges.forEach((edge, index) => {
-        if (edge.source === id) vertices.setXYZ(index * 2, position.x, position.y, position.z);
-        if (edge.target === id) vertices.setXYZ(index * 2 + 1, position.x, position.y, position.z);
-      });
+      for (const { participants, firstVertex } of this.drawnRelations) {
+        if (!participants.includes(id)) continue;
+        relationSegments(participants.map((participant) => this.nodePositions.get(participant))).forEach(([start, end], index) => {
+          const vertex = firstVertex + index * 2;
+          vertices.setXYZ(vertex, start.x, start.y, start.z);
+          vertices.setXYZ(vertex + 1, end.x, end.y, end.z);
+        });
+      }
       vertices.needsUpdate = true;
       lines.computeBoundingSphere();
     }
@@ -503,9 +519,9 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   };
   private readonly onClick = (event: PointerEvent): void => {
     if (this.edgeLines) {
-      const segment = this.pick(event, this.edgeLines)?.index;
-      const edge = segment === undefined ? undefined : this.visibleEdges[Math.floor(segment / 2)];
-      if (edge) { this.edgeSelected.emit(edge); return; }
+      const vertex = this.pick(event, this.edgeLines)?.index;
+      const relation = vertex === undefined ? undefined : this.drawnRelations.find(({ firstVertex, vertexCount }) => vertex >= firstVertex && vertex < firstVertex + vertexCount);
+      if (relation) { this.edgeSelected.emit(relation.edge); return; }
     }
     this.nodeSelected.emit(null); this.edgeSelected.emit(null);
   };

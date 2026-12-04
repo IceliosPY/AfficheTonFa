@@ -1,4 +1,4 @@
-import type { GraphEdge, GraphNode } from '@affichetonfa/shared-types';
+import { relationParticipants, type GraphEdge, type GraphNode } from '@affichetonfa/shared-types';
 
 export interface LayoutPosition { x: number; y: number; z: number; rotation: number; }
 export interface MindMapPosition { x: number; y: number; depth: number; rootId: string; }
@@ -15,15 +15,20 @@ function hash(value: string): number {
   return result >>> 0;
 }
 
-function orderedComponents(nodes: GraphNode[], edges: GraphEdge[]): GraphNode[][] {
-  const byId = new Map(nodes.map((node) => [node.id, node]));
+function buildAdjacency(nodes: GraphNode[], edges: GraphEdge[]): Map<string, Set<string>> {
   const adjacency = new Map(nodes.map((node) => [node.id, new Set<string>()]));
   for (const edge of edges) {
-    if (!byId.has(edge.source) || !byId.has(edge.target)) continue;
-    adjacency.get(edge.source)?.add(edge.target);
-    adjacency.get(edge.target)?.add(edge.source);
+    const participants = relationParticipants(edge).filter((id) => adjacency.has(id));
+    for (const id of participants) {
+      const neighbours = adjacency.get(id)!;
+      for (const other of participants) if (other !== id) neighbours.add(other);
+    }
   }
+  return adjacency;
+}
 
+function orderedComponents(nodes: GraphNode[], adjacency: Map<string, Set<string>>): GraphNode[][] {
+  const byId = new Map(nodes.map((node) => [node.id, node]));
   const remaining = new Set(nodes.map((node) => node.id));
   const components: GraphNode[][] = [];
   while (remaining.size) {
@@ -68,9 +73,7 @@ export function calculateLayout(nodes: GraphNode[], edges: GraphEdge[] = []): Ma
   }
   if (!automaticNodes.length) return positions;
 
-  const automaticIds = new Set(automaticNodes.map((node) => node.id));
-  const automaticEdges = edges.filter((edge) => automaticIds.has(edge.source) && automaticIds.has(edge.target));
-  const components = orderedComponents(automaticNodes, automaticEdges);
+  const components = orderedComponents(automaticNodes, buildAdjacency(automaticNodes, edges));
   const targetRowWidth = Math.max(18, Math.sqrt(automaticNodes.length) * 5.2);
   let cursorX = 0;
   let cursorY = 0;
@@ -137,15 +140,8 @@ export function calculateMindMapLayout(nodes: GraphNode[], edges: GraphEdge[] = 
   const positions = new Map<string, MindMapPosition>();
   if (!nodes.length) return positions;
 
-  const byId = new Map(nodes.map((node) => [node.id, node]));
-  const adjacency = new Map(nodes.map((node) => [node.id, new Set<string>()]));
-  for (const edge of edges) {
-    if (!byId.has(edge.source) || !byId.has(edge.target) || edge.source === edge.target) continue;
-    adjacency.get(edge.source)?.add(edge.target);
-    adjacency.get(edge.target)?.add(edge.source);
-  }
-
-  const components = orderedComponents(nodes, edges);
+  const adjacency = buildAdjacency(nodes, edges);
+  const components = orderedComponents(nodes, adjacency);
   const componentLayouts: Array<{ positions: Map<string, MindMapPosition>; width: number; height: number }> = [];
   for (const component of components) {
     const componentIds = new Set(component.map((node) => node.id));

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { calculateLayout, calculateMindMapLayout } from '@affichetonfa/board-core';
+import { calculateLayout, calculateMindMapLayout, relationSegments } from '@affichetonfa/board-core';
 import type { GraphEdge, GraphNode } from '@affichetonfa/shared-types';
+import { Vector3 } from 'three';
 
 const source = { id: 's', title: 'Source', publisher: 'Test', publishedAt: '2026-01-01' };
 const nodes: GraphNode[] = [
@@ -40,6 +41,16 @@ describe('calculateLayout', () => {
 });
 
 describe('calculateMindMapLayout', () => {
+  it('place les trois participants d’une relation dans le même groupe', () => {
+    const edge: GraphEdge = {
+      id: 'relation-a-trois', source: 'alpha', target: 'beta', thirdParticipant: 'fixed',
+      type: 'documentary', label: 'Sujet commun', description: 'Relation fictive',
+    };
+    const layout = calculateMindMapLayout(nodes, [edge]);
+    expect(new Set([...layout.values()].map(({ rootId }) => rootId))).toEqual(new Set(['alpha']));
+    expect(layout.get('fixed')?.depth).toBe(1);
+  });
+
   it('centre le nœud le plus connecté et répartit ses branches sans superposition', () => {
     const connectedEdges: GraphEdge[] = [
       { id: 'a-b', source: 'alpha', target: 'beta', type: 'documentary', label: 'Lien', description: 'Lien', documentaryStatus: 'established', lastVerifiedAt: '2026-01-01', sources: [source] },
@@ -52,5 +63,18 @@ describe('calculateMindMapLayout', () => {
     expect(layout.get('beta')?.depth).toBe(1);
     expect(new Set(coordinates).size).toBe(nodes.length);
     expect([...layout]).toEqual([...calculateMindMapLayout(nodes, connectedEdges)]);
+  });
+});
+
+describe('relationSegments', () => {
+  it('relie les trois participants au même point et masque une relation incomplète', () => {
+    const source = new Vector3(3, 0, 0);
+    const target = new Vector3(0, 3, 0);
+    const third = new Vector3(0, 0, 3);
+    const junction = new Vector3(1, 1, 1);
+
+    expect(relationSegments([source, target])).toEqual([[source, target]]);
+    expect(relationSegments([source, target, third])).toEqual([[source, junction], [target, junction], [third, junction]]);
+    expect(relationSegments([source, target, undefined])).toEqual([]);
   });
 });

@@ -4,10 +4,11 @@ import {
   PlaneGeometry, Quaternion, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { BoardFilters, BoardOptions, CameraState, GraphEdge, GraphNode, InvestigationGraph } from '@affichetonfa/shared-types';
+import { relationParticipants, type BoardFilters, type BoardOptions, type CameraState, type GraphEdge, type GraphNode, type InvestigationGraph } from '@affichetonfa/shared-types';
 import { createBoardTexture } from './board-texture';
 import { createCardTexture } from './card-texture';
 import { calculateLayout } from './layout';
+import { relationSegments } from './relation-segments';
 
 export type BoardEventMap = {
   'board-ready': { graph: InvestigationGraph };
@@ -85,7 +86,7 @@ export class InvestigationBoard {
       const card = this.createCard(node); card.position.set(position.x, position.y, position.z); card.rotation.z = position.rotation;
       this.scene.add(card); this.nodeMeshes.set(node.id, card);
     }
-    this.createEdgeBatch(graph.edges.length);
+    this.createEdgeBatch(graph.edges.reduce((count, edge) => count + (edge.thirdParticipant === undefined ? 1 : 3), 0));
     this.applyFilters();
     if (this.options.selectedNodeId) this.selectNode(this.options.selectedNodeId);
     this.emit('board-ready', { graph });
@@ -217,18 +218,18 @@ export class InvestigationBoard {
     return card;
   }
 
-  private createEdgeBatch(edgeCount: number): void {
-    if (!edgeCount) return;
+  private createEdgeBatch(branchCount: number): void {
+    if (!branchCount) return;
     const batch = new InstancedMesh(
       new CylinderGeometry(0.035, 0.035, 1, 6),
       new MeshStandardMaterial({ color: '#ffffff', roughness: 0.72, metalness: 0.04 }),
-      edgeCount * LINK_SEGMENTS,
+      branchCount * LINK_SEGMENTS,
     ) as EdgeBatch;
     batch.userData = { kind: 'edge-batch' }; batch.castShadow = true; batch.frustumCulled = false;
     const hitBatch = new InstancedMesh(
       new CylinderGeometry(0.22, 0.22, 1, 6),
       new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }),
-      edgeCount * LINK_SEGMENTS,
+      branchCount * LINK_SEGMENTS,
     ) as EdgeHitBatch;
     hitBatch.userData = { kind: 'edge-batch' }; hitBatch.frustumCulled = false;
     this.edgeBatch = batch; this.edgeHitBatch = hitBatch; this.scene.add(batch, hitBatch);
@@ -245,44 +246,49 @@ export class InvestigationBoard {
     this.edgeIdsByInstance = [];
     let instanceIndex = 0;
     for (const edge of this.graph.edges) {
-      const source = this.nodeMeshes.get(edge.source); const target = this.nodeMeshes.get(edge.target);
-      if (!source?.visible || !target?.visible || !this.edgeMatchesFilters(edge)) continue;
-      const start = source.position.clone().setZ(0.18); const end = target.position.clone().setZ(0.18);
-      const distance = start.distanceTo(end);
-      const slack = Math.min(1.8, 0.35 + distance * 0.08);
-      const curve = new CubicBezierCurve3(
-        start,
-        start.clone().add(new Vector3(0, -slack, 0.48)),
-        end.clone().add(new Vector3(0, -slack, 0.48)),
-        end,
-      );
-      const points = curve.getPoints(LINK_SEGMENTS);
+      if (!this.edgeMatchesFilters(edge)) continue;
+      const participants = relationParticipants(edge);
+      const segments = relationSegments(participants.map((id) => {
+        const mesh = this.nodeMeshes.get(id);
+        return mesh?.visible ? mesh.position.clone().setZ(0.18) : undefined;
+      }));
+      if (!segments.length) continue;
       const selected = this.selectedEdgeId === edge.id;
-      const unrelated = this.selectedNodeId && edge.source !== this.selectedNodeId && edge.target !== this.selectedNodeId;
+      const unrelated = this.selectedNodeId && !participants.includes(this.selectedNodeId);
       const color = new Color(edge.color ?? '#a92e29');
       if (selected) color.lerp(new Color('#ffb08a'), 0.42);
       else if (unrelated) color.lerp(new Color('#211814'), 0.68);
-      for (let segment = 0; segment < LINK_SEGMENTS; segment += 1) {
-        const from = points[segment]; const to = points[segment + 1];
-        if (!from || !to) continue;
-        direction.subVectors(to, from);
-        const length = direction.length();
-        if (!length) continue;
-        midpoint.addVectors(from, to).multiplyScalar(0.5);
-        quaternion.setFromUnitVectors(up, direction.normalize());
-        const thickness = selected ? 1.65 : 1;
-        scale.set(thickness, length, thickness);
-        matrix.compose(midpoint, quaternion, scale);
-        this.edgeBatch.setMatrixAt(instanceIndex, matrix);
-        this.edgeHitBatch?.setMatrixAt(instanceIndex, matrix);
-        this.edgeBatch.setColorAt(instanceIndex, color);
-        this.edgeIdsByInstance[instanceIndex] = edge.id;
-        instanceIndex += 1;
+      for (const [start, end] of segments) {
+        const slack = Math.min(1.8, 0.35 + start.distanceTo(end) * 0.08);
+        const bend = new Vector3(0, -slack, 0.48);
+        const curve = new CubicBezierCurve3(start, start.clone().add(bend), end.clone().add(bend), end);
+        const points = curve.getPoints(LINK_SEGMENTS);
+        for (let segment = 0; segment < LINK_SEGMENTS; segment += 1) {
+          const from = points[segment]; const to = points[segment + 1];
+          if (!from || !to) continue;
+          direction.subVectors(to, from);
+          const length = direction.length();
+          if (!length) continue;
+          midpoint.addVectors(from, to).multiplyScalar(0.5);
+          quaternion.setFromUnitVectors(up, direction.normalize());
+          const thickness = selected ? 1.65 : 1;
+          scale.set(thickness, length, thickness);
+          matrix.compose(midpoint, quaternion, scale);
+          this.edgeBatch.setMatrixAt(instanceIndex, matrix);
+          this.edgeHitBatch?.setMatrixAt(instanceIndex, matrix);
+          this.edgeBatch.setColorAt(instanceIndex, color);
+          this.edgeIdsByInstance[instanceIndex] = edge.id;
+          instanceIndex += 1;
+        }
       }
     }
     this.edgeBatch.count = instanceIndex;
     this.edgeBatch.instanceMatrix.needsUpdate = true;
-    if (this.edgeHitBatch) { this.edgeHitBatch.count = instanceIndex; this.edgeHitBatch.instanceMatrix.needsUpdate = true; }
+    if (this.edgeHitBatch) {
+      this.edgeHitBatch.count = instanceIndex;
+      this.edgeHitBatch.instanceMatrix.needsUpdate = true;
+      this.edgeHitBatch.boundingSphere = null;
+    }
     if (this.edgeBatch.instanceColor) this.edgeBatch.instanceColor.needsUpdate = true;
   }
 
@@ -306,7 +312,10 @@ export class InvestigationBoard {
   private updateFocusVisibility(): void {
     if (!this.graph) return;
     const connected = new Set<string>();
-    if (this.selectedNodeId) for (const edge of this.graph.edges) if (edge.source === this.selectedNodeId || edge.target === this.selectedNodeId) { connected.add(edge.source); connected.add(edge.target); }
+    if (this.selectedNodeId) for (const edge of this.graph.edges) {
+      const participants = relationParticipants(edge);
+      if (participants.includes(this.selectedNodeId)) participants.forEach((id) => connected.add(id));
+    }
     for (const [id, mesh] of this.nodeMeshes) mesh.material.opacity = !this.selectedNodeId || connected.has(id) ? 1 : 0.28;
     this.rebuildEdges();
   }

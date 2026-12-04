@@ -310,6 +310,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .detail-section h3 { margin: 0 0 12px; color: #413b34; font: 700 13px system-ui, sans-serif; }
 .detail-section > p { max-width: 42em; margin: 0; color: #403a34; font: 14px/1.7 system-ui, sans-serif; }
 .relation-route { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 8px; margin-top: 16px; }
+.relation-route.relation-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .relation-route span { align-self: center; color: #a13b35; }
 .relation-route button { min-height: 44px; padding: 8px; border: 1px solid #c9c0b0; background: #e4dacb; color: #713630; font: 700 12px/1.35 system-ui, sans-serif; overflow-wrap: anywhere; cursor: pointer; }
 .relation-route button:hover { background: #dacbbb; }

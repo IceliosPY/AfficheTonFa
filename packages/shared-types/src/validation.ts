@@ -89,6 +89,13 @@ export function validateGraph(value: unknown): ValidationResult<InvestigationGra
     if (!nodeIds.has(source)) issues.push({ path: `${path}.source`, message: `Nœud inconnu: ${source}` });
     if (!nodeIds.has(target)) issues.push({ path: `${path}.target`, message: `Nœud inconnu: ${target}` });
     if (source === target) issues.push({ path, message: 'Une relation ne peut pas se relier elle-même' });
+    if (edge['thirdParticipant'] !== undefined) {
+      const participant = requiredString(edge, 'thirdParticipant', path, issues);
+      if (participant && !nodeIds.has(participant)) issues.push({ path: `${path}.thirdParticipant`, message: `Nœud inconnu: ${participant}` });
+      if (participant && (participant === source || participant === target)) {
+        issues.push({ path: `${path}.thirdParticipant`, message: 'Les trois participants doivent être distincts' });
+      }
+    }
     if (!relationTypes.has(edge['type'] as RelationType)) issues.push({ path: `${path}.type`, message: 'Type inconnu' });
     if (edge['documentaryStatus'] !== undefined && !statuses.has(edge['documentaryStatus'] as DocumentaryStatus)) issues.push({ path: `${path}.documentaryStatus`, message: 'Statut inconnu' });
     if (edge['sources'] !== undefined) validateSources(edge['sources'], `${path}.sources`, issues);

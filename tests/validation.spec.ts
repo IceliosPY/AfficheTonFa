@@ -14,6 +14,19 @@ const validGraph: InvestigationGraph = {
 
 describe('validateGraph', () => {
   it('accepte un graphe documentaire cohérent', () => { expect(validateGraph(validGraph)).toMatchObject({ success: true, issues: [] }); });
+  it('exige un troisième participant existant et distinct pour une relation à trois', () => {
+    const graph = structuredClone(validGraph);
+    graph.nodes.push({ id: 'c', label: 'C', category: 'person' });
+    const edge = graph.edges[0]!;
+    edge.thirdParticipant = 'c';
+    expect(validateGraph(graph).success).toBe(true);
+
+    const path = '$.edges[0].thirdParticipant';
+    edge.thirdParticipant = 'a';
+    expect(validateGraph(graph).issues).toContainEqual({ path, message: 'Les trois participants doivent être distincts' });
+    edge.thirdParticipant = 'absent';
+    expect(validateGraph(graph).issues).toContainEqual({ path, message: 'Nœud inconnu: absent' });
+  });
   it('accepte un tableau vide prêt à être enrichi', () => {
     const empty = { ...validGraph, nodes: [], edges: [] };
     expect(validateGraph(empty)).toMatchObject({ success: true, issues: [] });

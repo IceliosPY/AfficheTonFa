@@ -20,9 +20,13 @@ export interface GraphNode {
 }
 export interface GraphEdge {
   id: string; source: string; target: string; type: RelationType; label: string; description: string;
+  thirdParticipant?: string;
   period?: { from?: string; to?: string; label?: string }; documentaryStatus?: DocumentaryStatus;
   lastVerifiedAt?: string; sources?: SourceReference[]; color?: string;
   illustration?: { url: string; alt: string; caption?: string };
+}
+export function relationParticipants(edge: GraphEdge): readonly string[] {
+  return edge.thirdParticipant === undefined ? [edge.source, edge.target] : [edge.source, edge.target, edge.thirdParticipant];
 }
 export interface GraphVisualConfig { backgroundColor?: string; boardColor?: string; accentColor?: string; cameraDistance?: number; }
 export interface InvestigationGraph {

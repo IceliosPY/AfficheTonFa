@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { StaticJsonDataProvider } from '@affichetonfa/board-core';
-import type { BoardFilters, GraphEdge, GraphNode, InvestigationGraph, NodeCategory } from '@affichetonfa/shared-types';
+import { relationParticipants, type BoardFilters, type GraphEdge, type GraphNode, type InvestigationGraph, type NodeCategory } from '@affichetonfa/shared-types';
 import { BoardCanvasComponent } from './board-canvas.component';
 import { MindMapComponent, type MindMapMove, type MindMapOffset } from './mind-map.component';
 import { matchesNodeQuery } from './node-search';
@@ -130,10 +130,11 @@ type ViewMode = typeof viewOptions[number]['id'];
             <ng-container *ngIf="selectedEdge as edge">
               <h2 id="detail-title" class="relation-title">{{ edge.label }}</h2>
               <p class="lead">{{ edge.description }}</p>
-              <div class="relation-route">
-                <button type="button" (click)="openRelatedPortrait(edge.source)">{{ nodeLabel(edge.source) }}</button>
-                <span aria-hidden="true">→</span>
-                <button type="button" (click)="openRelatedPortrait(edge.target)">{{ nodeLabel(edge.target) }}</button>
+              <div class="relation-route" *ngIf="relationParticipants(edge) as participants" [class.relation-group]="participants.length === 3" role="group" aria-label="Participants">
+                <ng-container *ngFor="let id of participants; let first = first">
+                  <span *ngIf="!first && participants.length === 2" aria-hidden="true">→</span>
+                  <button type="button" (click)="openRelatedPortrait(id)">{{ nodeLabel(id) }}</button>
+                </ng-container>
               </div>
               <figure *ngIf="edge.illustration as illustration" #figure class="relation-illustration">
                 <img [src]="illustration.url" [alt]="illustration.alt" referrerpolicy="no-referrer" (load)="figure.hidden = false" (error)="figure.hidden = true">
@@ -157,7 +158,7 @@ type ViewMode = typeof viewOptions[number]['id'];
         </ng-template>
         <ng-template #portraitAvatar let-node>
           <span class="portrait-avatar" [attr.data-category]="node.category" aria-hidden="true">
-            {{ node.label[0] }}
+            <span>{{ node.label[0] }}</span>
             <img *ngIf="node.imageUrl" #image [src]="node.imageUrl" alt="" (error)="image.hidden = true">
           </span>
         </ng-template>
@@ -239,6 +240,7 @@ export class AppComponent implements OnInit {
   @ViewChild('detailContent') private detailContent?: ElementRef<HTMLElement>;
   readonly categories: NodeCategory[] = ['organization', 'person', 'case', 'event', 'document'];
   readonly categoryLabels = categoryLabels;
+  readonly relationParticipants = relationParticipants;
   readonly boardViewEnabled = boardViewEnabled;
   readonly availableViews = viewOptions.filter(({ id }) => id !== 'board' || boardViewEnabled);
   graph?: InvestigationGraph;
@@ -367,10 +369,12 @@ export class AppComponent implements OnInit {
   nodeLabel(id: string): string { return this.graph?.nodes.find((node) => node.id === id)?.label ?? id; }
   relatedEdges(id: string): GraphEdge[] {
     return (this.graph?.edges ?? [])
-      .filter((edge) => edge.source === id || edge.target === id)
+      .filter((edge) => relationParticipants(edge).includes(id))
       .sort((left, right) => this.relatedNodeLabel(left, id).localeCompare(this.relatedNodeLabel(right, id), 'fr'));
   }
-  relatedNodeLabel(edge: GraphEdge, nodeId: string): string { return this.nodeLabel(edge.source === nodeId ? edge.target : edge.source); }
+  relatedNodeLabel(edge: GraphEdge, nodeId: string): string {
+    return relationParticipants(edge).filter((id) => id !== nodeId).map((id) => this.nodeLabel(id)).join(' et ');
+  }
   private async loadGraph(): Promise<void> {
     this.graph = await new StaticJsonDataProvider('data/v1/graphs').loadGraph('demonstration');
     this.changeDetector.detectChanges();
