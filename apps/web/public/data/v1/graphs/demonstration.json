@@ -488,6 +488,25 @@
       "category": "organization",
       "aliases": ["Nemesis", "Collectif Némésis", "Collectif Nemesis"],
       "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Manifestation_du_22_novembre_2025_%C3%A0_Paris_contre_les_violences_sexistes%2C_sexuelles_et_de_genre_%E2%80%94_160_%28cropped%29.jpg/330px-Manifestation_du_22_novembre_2025_%C3%A0_Paris_contre_les_violences_sexistes%2C_sexuelles_et_de_genre_%E2%80%94_160_%28cropped%29.jpg"
+    },
+    {
+      "id": "person-psyhodelik",
+      "label": "Psyhodelik",
+      "category": "person",
+      "imageUrl": "https://yt3.ggpht.com/DsAlvjIu6K_vbm8uA35qeZbioTgZgPzauH8WYd4tNwxob7qOnegBFwOmxuP1fXn6e17o3779=s88-c-k-c0x00ffffff-no-rj"
+    },
+    {
+      "id": "person-logan-nisin",
+      "label": "Logan Nisin",
+      "category": "person",
+      "imageUrl": "https://www.leparisien.fr/resizer/xrwb8pBHavXu3G6X07v-ujXdzH4=/932x582/cloudfront-eu-central-1.images.arcpublishing.com/leparisien/BY6QGMO2SVCQFMDLYELTT2STL4.jpg"
+    },
+    {
+      "id": "person-georges-matharan",
+      "label": "Georges Matharan (Jordi)",
+      "category": "person",
+      "aliases": ["Georges Matharan Jordi", "Georges Jordi", "La Chaîne de Georges"],
+      "imageUrl": "https://yt3.ggpht.com/tOZ1A4moewT9Ed1S5bTuQFXTS0w7mwxuIsvnMNemvtHv-qTL1a0CvQBgWpWM0-yCgIcsx5OA=s800-c-k-c0x00ffffff-no-rj"
     }
   ],
   "edges": [

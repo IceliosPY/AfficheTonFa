@@ -20,6 +20,8 @@ const categoryTextColors: Record<NodeCategory, string> = {
 const portraitHoldDelay = 250;
 const portraitDragThreshold = 6;
 const portraitDragMargin = 30;
+const portraitDiameter = 64;
+const portraitGap = 9;
 
 export type MindMapOffset = readonly [number, number, number];
 export interface MindMapMove { id: string; offset: MindMapOffset; }
@@ -100,12 +102,13 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private animationFrame = 0;
   private initialized = false;
   private layout?: ReturnType<typeof calculateMindMapLayout>;
-  private wideLayout = false;
+  private layoutAspect = 1;
   private pointIds: string[] = [];
   private drawnRelations: DrawnRelation[] = [];
   private nodePositions = new Map<string, Vector3>();
   private portraitPress?: PortraitPress;
   private defaultDistance = 14;
+  private overviewPortraitScale = 1;
   private cameraTransition?: { from: Vector3; to: Vector3; targetFrom: Vector3; targetTo: Vector3; startedAt: number };
   private readonly nodeVisualElements = new Map<string, HTMLButtonElement>();
   private readonly zoomLabelElements = new Map<string, HTMLElement>();
@@ -179,7 +182,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       ? document.activeElement?.getAttribute('data-node-id')
       : null;
     this.clearGraph(); const graph = this.graph; if (!graph || !this.renderer || !this.controls) return;
-    const layout = this.layout ??= calculateMindMapLayout(graph.nodes, graph.edges, this.wideLayout ? 1.55 : 1);
+    const layout = this.layout ??= calculateMindMapLayout(graph.nodes, graph.edges, this.layoutAspect);
     const filteredNodes = graph.nodes.filter((node) => this.nodeVisible(node));
     const filteredIds = new Set(filteredNodes.map((node) => node.id));
     const filteredEdges = graph.edges.filter((edge) => this.edgeVisible(edge) && relationParticipants(edge).every((id) => filteredIds.has(id)));
@@ -243,10 +246,10 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (activePortraitId) this.nodeVisualElements.get(activePortraitId)?.focus({ preventScroll: true });
   }
 
-  private distanceToFit(positions: Vector3[], target: Vector3, direction: Vector3): number {
+  private distanceToFit(positions: Vector3[], target: Vector3, direction: Vector3, viewportFill = .77): number {
     const right = new Vector3().crossVectors(this.camera.up, direction).normalize();
     const up = new Vector3().crossVectors(direction, right);
-    const halfHeight = Math.tan(this.camera.fov * Math.PI / 360) * .77;
+    const halfHeight = Math.tan(this.camera.fov * Math.PI / 360) * viewportFill;
     const halfWidth = halfHeight * this.camera.aspect;
     const offset = new Vector3();
     let distance = 0;
@@ -261,12 +264,28 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (!values.length || !this.controls) return;
     this.cameraTransition = undefined;
     const box = new Box3().setFromPoints(values); const centre = box.getCenter(new Vector3()); const sphere = box.getBoundingSphere(new Sphere()); const radius = Math.max(2.8, sphere.radius);
-    const direction = new Vector3(.32, .23, 1).normalize();
-    const distance = Math.max(radius / Math.tan(this.camera.fov * Math.PI / 360) * 1.35, this.distanceToFit(values, centre, direction));
+    const direction = new Vector3(0, 0, 1);
+    const minimumDistance = 2.8 / Math.tan(this.camera.fov * Math.PI / 360);
+    const distance = Math.max(minimumDistance, this.distanceToFit(values, centre, direction, .86));
     this.camera.near = Math.max(.02, distance / 500); this.camera.far = distance * 20; this.camera.updateProjectionMatrix();
     this.controls.minDistance = Math.max(.5, radius * .22); this.controls.maxDistance = distance * 8;
     this.defaultDistance = distance; this.scene.fog = new FogExp2('#211238', .055 / radius);
     this.camera.position.copy(centre).addScaledVector(direction, distance); this.controls.target.copy(centre); this.controls.update();
+    this.camera.updateMatrixWorld();
+    this.overviewPortraitScale = this.scaleToSeparatePortraits(values);
+  }
+
+  private scaleToSeparatePortraits(positions: Vector3[]): number {
+    const { clientWidth: width, clientHeight: height } = this.host.nativeElement;
+    const projected = positions.map((position) => position.clone().project(this.camera));
+    let nearest = Infinity;
+    for (const [index, position] of projected.entries()) {
+      for (let otherIndex = index + 1; otherIndex < projected.length; otherIndex += 1) {
+        const other = projected[otherIndex]!;
+        nearest = Math.min(nearest, Math.hypot((position.x - other.x) * width / 2, (position.y - other.y) * height / 2));
+      }
+    }
+    return MathUtils.clamp((nearest - portraitGap) / portraitDiameter, .3, 1.28);
   }
 
   private clearGraph(): void {
@@ -279,13 +298,16 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private resize(): void {
     if (!this.renderer) return; const width = this.host.nativeElement.clientWidth; const height = this.host.nativeElement.clientHeight;
     this.renderer.setSize(width, height, false); this.camera.aspect = Math.max(1, width) / Math.max(1, height); this.camera.updateProjectionMatrix();
-    const wideLayout = window.matchMedia('(min-width: 1000px) and (min-aspect-ratio: 4/3)').matches;
-    if (wideLayout !== this.wideLayout) {
-      this.wideLayout = wideLayout;
-      this.layout = undefined;
-      if (this.initialized) this.rebuildGraph();
-    } else if (this.focusedNode() && !this.portraitPress?.dragging) {
-      this.frameFocusedPortraits();
+    if (!this.portraitPress?.dragging) {
+      if (this.focusedNode()) this.frameFocusedPortraits();
+      else if (!this.selectedNodeId && !this.selectedEdgeId && width && height) {
+        const aspect = MathUtils.clamp(Math.round(this.camera.aspect * 4) / 4, .5, 3);
+        if (aspect !== this.layoutAspect) {
+          this.layoutAspect = aspect;
+          this.layout = undefined;
+        }
+        if (this.initialized) this.rebuildGraph();
+      }
     }
     this.updateNodeVisuals(); this.updateZoomLabels();
   }
@@ -322,7 +344,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         this.nodeSelected.emit(node);
       });
       Object.assign(visual.style, {
-        position: 'absolute', left: '0', top: '0', width: '64px', height: '64px', borderRadius: '50%', boxSizing: 'border-box',
+        position: 'absolute', left: '0', top: '0', width: `${portraitDiameter}px`, height: `${portraitDiameter}px`, borderRadius: '50%', boxSizing: 'border-box',
         padding: '0', cursor: 'grab', pointerEvents: 'auto', touchAction: 'none', userSelect: 'none', webkitTouchCallout: 'none',
         border: `3px solid ${color}`, background: node.category === 'organization' ? '#f5f2e9' : '#211238',
         boxShadow: focused ? `0 0 0 3px #ffe1ed, 0 0 24px ${color}` : `0 0 0 2px #211238, 0 0 20px ${color}a8`, overflow: 'hidden', willChange: 'transform',
@@ -447,6 +469,8 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private updateNodeVisuals(): void {
     const width = this.host.nativeElement.clientWidth; const height = this.host.nativeElement.clientHeight;
     const viewportScale = Math.min(width < 600 ? .81 : .93, height / 540);
+    const cameraDistance = this.controls ? this.camera.position.distanceTo(this.controls.target) : this.defaultDistance;
+    const scaleLimit = Math.max(.3, this.overviewPortraitScale * this.defaultDistance / Math.max(.1, cameraDistance));
     const focusedId = this.focusedNode()?.id;
     for (const [id, element] of this.nodeVisualElements) {
       const worldPosition = this.nodePositions.get(id); if (!worldPosition) { element.style.display = 'none'; continue; }
@@ -456,7 +480,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       const x = (projected.x + 1) * .5 * width; const y = (1 - projected.y) * .5 * height;
       const perspectiveScale = Math.min(1.28, Math.max(.78, this.defaultDistance / Math.max(.1, worldPosition.distanceTo(this.camera.position))));
       const selectedScale = id === this.selectedNodeId || id === focusedId ? 1.18 : 1;
-      const scale = Math.max(.7, perspectiveScale * selectedScale * viewportScale);
+      const scale = Math.min(scaleLimit, Math.max(.7, perspectiveScale * selectedScale * viewportScale));
       element.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${scale})`;
       const dragging = this.portraitPress?.dragging && this.portraitPress.id === id;
       element.style.zIndex = dragging ? '1002' : id === focusedId ? '1001' : `${Math.round(1000 - (projected.z + 1) * 500)}`;
