@@ -1,0 +1,53 @@
+.access-screen {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  overflow: auto;
+  padding: 20px;
+  box-sizing: border-box;
+  background: #111312;
+  color: #e9e2d5;
+}
+.access-card {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 388px);
+  padding: clamp(20px, 6vw, 36px);
+  box-sizing: border-box;
+  border: 1px solid #44413a;
+  background: #191b19;
+  font: 15px/1.5 system-ui, sans-serif;
+}
+.access-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.access-brand span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  transform: rotate(-4deg);
+  background: #a9342f;
+  color: white;
+  font: bold 24px Georgia, serif;
+}
+.access-brand h1 { margin: 0; font: bold clamp(24px, 6vw, 30px) Georgia, serif; }
+.access-card label { font-weight: 600; }
+.access-card input, .access-card button {
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid #6f6a61;
+  border-radius: 2px;
+  font: inherit;
+}
+.access-card input { background: #111312; color: #e9e2d5; }
+.access-card button { background: #a9342f; color: white; cursor: pointer; font-weight: 600; }
+.access-card button:disabled { opacity: .7; cursor: progress; }
+.access-card :focus-visible { outline: 2px solid #f1978f; outline-offset: 3px; }
+.access-card p { margin: 0; color: #ffb5ad; }
+.protected-document { display: block; width: 100%; height: 100dvh; border: 0; }

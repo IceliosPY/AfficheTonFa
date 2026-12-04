@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, inject, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { StaticJsonDataProvider } from '@affichetonfa/board-core';
 import { relationParticipants, type BoardFilters, type GraphEdge, type GraphNode, type InvestigationGraph, type NodeCategory } from '@affichetonfa/shared-types';
 import { BoardCanvasComponent } from './board-canvas.component';
 import { MindMapComponent, type MindMapMove, type MindMapOffset } from './mind-map.component';
 import { matchesNodeQuery } from './node-search';
+import { SiteAccess } from './site-access';
 
 const categoryLabels: Record<NodeCategory, string> = {
   organization: 'Organisations', person: 'Personnes', case: 'Affaires', event: 'Événements', document: 'Documents',
@@ -119,7 +119,7 @@ type ViewMode = typeof viewOptions[number]['id'];
                   </ul>
                   <section class="portrait-information" *ngFor="let section of node.informationSections">
                     <h4>{{ section.title }}</h4>
-                    <a *ngIf="section.detailUrl" class="portrait-information-link" [href]="section.detailUrl" target="_blank" rel="noreferrer">Lire le dossier détaillé</a>
+                    <a *ngIf="section.detailUrl as url" class="portrait-information-link" [href]="content()?.pageUrl(url) ?? url" target="_blank" rel="noreferrer">Lire le dossier détaillé</a>
                     <dl *ngIf="section.items.length" class="information-list">
                       <div *ngFor="let item of section.items"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
                     </dl>
@@ -226,7 +226,7 @@ type ViewMode = typeof viewOptions[number]['id'];
             <span>Un projet de Transfem Era</span>
           </p>
           <nav aria-label="Liens de pied de page">
-            <a href="assets/nodes/credits.html" target="_blank" rel="noreferrer">Crédits images</a>
+            <a [href]="content()?.pageUrl('assets/nodes/credits.html')" target="_blank" rel="noreferrer">Crédits images</a>
             <a href="https://github.com/IceliosPY/AfficheTonFa" target="_blank" rel="noreferrer">Code source</a>
           </nav>
         </div>
@@ -243,6 +243,7 @@ export class AppComponent implements OnInit {
     if (this.documentReturnFocus?.isConnected) button?.nativeElement.focus({ preventScroll: true });
   }
   private documentReturnFocus?: HTMLButtonElement;
+  readonly content = inject(SiteAccess).content;
   readonly categories: NodeCategory[] = ['organization', 'person', 'case', 'event', 'document'];
   readonly categoryLabels = categoryLabels;
   readonly relationParticipants = relationParticipants;
@@ -285,7 +286,7 @@ export class AppComponent implements OnInit {
         }
       }
     } catch { /* Le stockage peut être désactivé par le navigateur. */ }
-    void this.loadGraph();
+    this.graph = this.content()?.graph();
   }
 
   @HostListener('document:keydown.escape')
@@ -390,9 +391,5 @@ export class AppComponent implements OnInit {
   }
   relatedNodeLabel(edge: GraphEdge, nodeId: string): string {
     return relationParticipants(edge).filter((id) => id !== nodeId).map((id) => this.nodeLabel(id)).join(' et ');
-  }
-  private async loadGraph(): Promise<void> {
-    this.graph = await new StaticJsonDataProvider('data/v1/graphs').loadGraph('demonstration');
-    this.changeDetector.detectChanges();
   }
 }

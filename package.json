@@ -11,6 +11,8 @@
     "build:web": "ng build web --configuration production --base-href /AfficheTonFa/",
     "build:web-component": "./node_modules/esbuild/bin/esbuild packages/board-web-component/src/index.ts --bundle --minify --sourcemap --format=iife --target=es2022 --outfile=dist/web-component/investigation-board.js",
     "copy:standalone": "node tools/copy-standalone.mjs",
+    "open:content": "node tools/protected-content.mjs open",
+    "seal:content": "node tools/protected-content.mjs seal",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.packages.json --noEmit",

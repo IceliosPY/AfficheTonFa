@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, signal, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnDestroy, Output, signal, SimpleChanges, ViewChild } from '@angular/core';
 import { InvestigationBoard, StaticJsonDataProvider } from '@affichetonfa/board-core';
 import type { BoardFilters, GraphEdge, GraphNode, InvestigationGraph } from '@affichetonfa/shared-types';
+import { SiteAccess } from './site-access';
 
 @Component({
   selector: 'atf-board-canvas',
@@ -26,6 +27,7 @@ export class BoardCanvasComponent implements AfterViewInit, OnChanges, OnDestroy
   @Output() readonly boardError = new EventEmitter<Error>();
   readonly loading = signal(true);
   readonly error = signal('');
+  private readonly content = inject(SiteAccess).content;
   private board?: InvestigationBoard;
   private abortController?: AbortController;
   private initialized = false;
@@ -56,7 +58,7 @@ export class BoardCanvasComponent implements AfterViewInit, OnChanges, OnDestroy
   private async load(): Promise<void> {
     this.abortController?.abort(); this.abortController = new AbortController(); this.loading.set(true); this.error.set('');
     try {
-      const graph = await new StaticJsonDataProvider('data/v1/graphs').loadGraph(this.graphId, this.abortController.signal);
+      const graph = this.content()?.graph(this.graphId) ?? await new StaticJsonDataProvider('data/v1/graphs').loadGraph(this.graphId, this.abortController.signal);
       this.board?.loadGraph(graph); this.board?.setFilters(this.filters);
       const onlyNode = graph.nodes.length === 1 ? graph.nodes[0] : undefined;
       if (onlyNode) this.board?.focusNode(onlyNode.id);

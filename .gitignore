@@ -2,5 +2,6 @@ node_modules/
 dist/
 .angular/
 coverage/
+/private-content/
 .DS_Store
 *.log
