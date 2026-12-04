@@ -58,7 +58,7 @@ type ViewMode = typeof viewOptions[number]['id'];
         <div class="notice"><span>CARTE PERSONNELLE</span><p>Les fiches et relations reflètent la ligne éditoriale de cette page.</p></div>
       </aside>
 
-      <main class="workspace" [class.with-details]="selectedNode || selectedEdge">
+      <main class="workspace" [class.document-workspace]="viewMode === 'document'" [class.with-details]="selectedNode || selectedEdge">
         <div class="workspace-view">
           <div class="board-meta">
             <span>{{ graph?.nodes?.length || 0 }} FICHES</span>
@@ -70,7 +70,8 @@ type ViewMode = typeof viewOptions[number]['id'];
             (nodeSelected)="selectNode($event)" (edgeSelected)="selectEdge($event)"></atf-mind-map>
           <atf-board-canvas #board *ngIf="boardViewEnabled && viewMode === 'board'" [filters]="filters" [selectedNodeId]="selectedNode?.id" (graphLoaded)="onGraph($event)" (nodeSelected)="selectNode($event)" (edgeSelected)="selectEdge($event)"></atf-board-canvas>
           <section class="document-view" *ngIf="viewMode === 'document'" aria-label="Portraits par ordre alphabétique">
-            <button class="document-card" *ngFor="let node of filteredNodes" type="button" (click)="selectNode(node)" [attr.aria-pressed]="selectedNode?.id === node.id">
+            <button #documentCard class="document-card" *ngFor="let node of filteredNodes" type="button" (click)="selectNode(node, documentCard)"
+              [attr.aria-label]="node.label" [attr.aria-pressed]="selectedNode?.id === node.id">
               <ng-container *ngTemplateOutlet="portraitAvatar; context: { $implicit: node }"></ng-container>
               <span class="document-card-copy">
                 <small [attr.data-category]="node.category">{{ categoryLabels[node.category] }}</small>
@@ -97,7 +98,7 @@ type ViewMode = typeof viewOptions[number]['id'];
               <span class="detail-type">Relation</span>
               <button *ngIf="relationFromNode as node" class="portrait-back" type="button" (click)="selectNode(node)">← Retour au portrait</button>
             </ng-template>
-            <button class="close" type="button" (click)="closeDetails()" aria-label="Fermer le panneau">×</button>
+            <button #detailClose class="close" type="button" (click)="closeDetails()" aria-label="Fermer le panneau">×</button>
           </header>
           <div #detailContent class="detail-content">
             <ng-container *ngIf="selectedNode as node">
@@ -238,6 +239,10 @@ export class AppComponent implements OnInit {
   @ViewChild('board') board?: BoardCanvasComponent;
   @ViewChild('mindMap') mindMap?: MindMapComponent;
   @ViewChild('detailContent') private detailContent?: ElementRef<HTMLElement>;
+  @ViewChild('detailClose') set detailClose(button: ElementRef<HTMLButtonElement> | undefined) {
+    if (this.documentReturnFocus?.isConnected) button?.nativeElement.focus({ preventScroll: true });
+  }
+  private documentReturnFocus?: HTMLButtonElement;
   readonly categories: NodeCategory[] = ['organization', 'person', 'case', 'event', 'document'];
   readonly categoryLabels = categoryLabels;
   readonly relationParticipants = relationParticipants;
@@ -302,7 +307,8 @@ export class AppComponent implements OnInit {
   }
 
   onGraph(graph: InvestigationGraph): void { this.graph = graph; }
-  selectNode(node: GraphNode | null): void {
+  selectNode(node: GraphNode | null, documentCard?: HTMLButtonElement): void {
+    if (documentCard) this.documentReturnFocus = documentCard;
     this.selectedNode = node;
     this.selectedEdge = null;
     this.relationFromNode = null;
@@ -328,7 +334,17 @@ export class AppComponent implements OnInit {
     if (categoryHidden || queryHidesNode) this.applyFilters();
     this.focus(node);
   }
-  closeDetails(): void { this.selectNode(null); this.board?.selectNode(''); this.board?.selectEdge(''); }
+  closeDetails(): void {
+    const card = this.documentReturnFocus;
+    this.documentReturnFocus = undefined;
+    this.selectNode(null);
+    this.board?.selectNode('');
+    this.board?.selectEdge('');
+    if (card?.isConnected) {
+      this.changeDetector.detectChanges();
+      card.focus({ preventScroll: true });
+    }
+  }
   focus(node: GraphNode): void { this.selectNode(node); this.board?.focusNode(node.id); }
   setMindMapLabelMode(mode: 'nearby' | 'always'): void {
     this.mindMapLabelMode = mode;

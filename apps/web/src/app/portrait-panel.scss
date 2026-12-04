@@ -71,3 +71,19 @@
   cursor: pointer;
 }
 .portrait-back:hover { text-decoration: underline; }
+
+@media (max-width: 700px) {
+  .document-workspace .portrait-overview { grid-template-columns: minmax(0, 1fr); }
+  .document-workspace .portrait-section + .portrait-section {
+    border-inline-start: 0;
+    border-block-start: 1px solid #d0c6b7;
+    padding: 14px 0 0;
+  }
+  .document-workspace .portrait-section h3 { font-size: 15px; }
+  .document-workspace .portrait-section p,
+  .document-workspace .portrait-section ul,
+  .document-workspace .portrait-information h4,
+  .document-workspace .information-list dd,
+  .document-workspace .portrait-link strong { font-size: 14px; }
+  .document-workspace .portrait-information-link { min-height: 44px; font-size: 14px; }
+}
