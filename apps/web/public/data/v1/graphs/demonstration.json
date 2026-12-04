@@ -473,18 +473,21 @@
     {
       "id": "person-alice-cordier",
       "label": "Alice Cordier",
-      "category": "person"
+      "category": "person",
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Alice_Cordier.jpg/500px-Alice_Cordier.jpg"
     },
     {
       "id": "person-baptiste-marchais",
       "label": "Baptiste Marchais",
-      "category": "person"
+      "category": "person",
+      "imageUrl": "https://backend.streetpress.com/sites/default/files/yc_baptiste_marchais_005.jpg"
     },
     {
       "id": "organization-nemesis",
       "label": "Némésis",
       "category": "organization",
-      "aliases": ["Nemesis", "Collectif Némésis", "Collectif Nemesis"]
+      "aliases": ["Nemesis", "Collectif Némésis", "Collectif Nemesis"],
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Manifestation_du_22_novembre_2025_%C3%A0_Paris_contre_les_violences_sexistes%2C_sexuelles_et_de_genre_%E2%80%94_160_%28cropped%29.jpg/330px-Manifestation_du_22_novembre_2025_%C3%A0_Paris_contre_les_violences_sexistes%2C_sexuelles_et_de_genre_%E2%80%94_160_%28cropped%29.jpg"
     }
   ],
   "edges": [
