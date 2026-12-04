@@ -20,7 +20,7 @@ const categoryTextColors: Record<NodeCategory, string> = {
 const portraitHoldDelay = 250;
 const portraitDragThreshold = 6;
 const portraitImageSize = 64;
-const minimumPortraitSize = 44;
+const minimumOverviewSize = 44;
 const portraitGap = 10;
 const portraitEmphasis = 1.12;
 const portraitPaddingX = 12;
@@ -39,6 +39,16 @@ interface DrawnRelation {
 interface PortraitPlacement {
   origin: Vector3;
   position: Vector3;
+}
+
+interface ProjectedPortrait {
+  id: string;
+  element: HTMLButtonElement;
+  x: number;
+  y: number;
+  depth: number;
+  diameter: number;
+  spacingScale: number;
 }
 
 interface PortraitPress {
@@ -259,12 +269,12 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private overviewPortraitSize(): number {
     const { clientWidth: width, clientHeight: height } = this.host.nativeElement;
-    return Math.round(MathUtils.clamp(Math.min(width / 7, height / 6), minimumPortraitSize, 68));
+    return Math.round(MathUtils.clamp(Math.min(width / 7, height / 6), minimumOverviewSize, 68));
   }
 
   private fittedPortraitSize(): number {
     const distance = this.controls ? this.camera.position.distanceTo(this.controls.target) : this.defaultDistance;
-    return Math.max(minimumPortraitSize, this.overviewPortraitSize() * Math.min(1.16, this.defaultDistance / Math.max(.1, distance)));
+    return this.overviewPortraitSize() * Math.min(1.16, this.defaultDistance / Math.max(.1, distance));
   }
 
   private distanceToFit(positions: Vector3[], target: Vector3, direction: Vector3): number {
@@ -296,9 +306,8 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.cameraTransition = undefined;
     const { centre, distance } = this.overviewFrame(values);
     const radius = Math.max(2.8, new Box3().setFromPoints(values).getBoundingSphere(new Sphere()).radius);
-    const portraitSize = this.overviewPortraitSize();
     this.camera.near = Math.max(.02, distance / 500); this.camera.far = distance * 20; this.camera.updateProjectionMatrix();
-    this.controls.minDistance = Math.max(.5, radius * .22); this.controls.maxDistance = distance * Math.min(1.25, portraitSize / minimumPortraitSize);
+    this.controls.minDistance = Math.max(.5, radius * .22); this.controls.maxDistance = distance * 8;
     this.defaultDistance = distance; this.scene.fog = new FogExp2('#211238', .055 / radius);
     this.camera.position.set(centre.x, centre.y, centre.z + distance); this.controls.target.copy(centre); this.controls.update();
     this.camera.updateMatrixWorld();
@@ -377,7 +386,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         if (this.initialized) this.rebuildGraph();
       }
     }
-    this.updateNodeVisuals(); this.updateZoomLabels();
+    this.updateNodeVisuals();
   }
 
   private animate = (): void => {
@@ -385,7 +394,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.animationFrame = requestAnimationFrame(this.animate);
     if (this.controls?.enabled) { this.updateCameraTransition(); this.controls.update(); }
     this.renderer.render(this.scene, this.camera);
-    this.updateNodeVisuals(); this.updateZoomLabels();
+    this.updateNodeVisuals();
   };
 
   private createNodeVisuals(nodes: GraphNode[]): void {
@@ -535,18 +544,49 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private updateNodeVisuals(): void {
     const width = this.host.nativeElement.clientWidth; const height = this.host.nativeElement.clientHeight;
-    const baseScale = this.fittedPortraitSize() / portraitImageSize;
+    const diameter = this.fittedPortraitSize();
     const focusedId = this.focusedNode()?.id;
+    const draggedId = this.portraitPress?.dragging ? this.portraitPress.id : undefined;
+    const portraits: ProjectedPortrait[] = [];
     for (const [id, element] of this.nodeVisualElements) {
       const worldPosition = this.nodePositions.get(id); if (!worldPosition) { element.style.display = 'none'; continue; }
       const projected = worldPosition.clone().project(this.camera);
       const visible = projected.z >= -1 && projected.z <= 1 && Math.abs(projected.x) <= 1.08 && Math.abs(projected.y) <= 1.08;
       element.style.display = visible ? 'block' : 'none'; if (!visible) continue;
-      const x = (projected.x + 1) * .5 * width; const y = (1 - projected.y) * .5 * height;
-      const scale = id === this.selectedNodeId || id === focusedId ? baseScale * portraitEmphasis : baseScale;
-      element.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${scale})`;
-      const dragging = this.portraitPress?.dragging && this.portraitPress.id === id;
-      element.style.zIndex = dragging ? '1002' : id === focusedId ? '1001' : `${Math.round(1000 - (projected.z + 1) * 500)}`;
+      portraits.push({
+        id, element, x: (projected.x + 1) * width / 2, y: (1 - projected.y) * height / 2, depth: projected.z,
+        diameter: id === this.selectedNodeId || id === focusedId ? diameter * portraitEmphasis : diameter,
+        spacingScale: 1,
+      });
+    }
+
+    this.limitPortraitOverlap(portraits, diameter, draggedId);
+    for (const portrait of portraits) {
+      const { id, element, x, y, depth } = portrait;
+      portrait.diameter *= portrait.spacingScale;
+      element.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${portrait.diameter / portraitImageSize})`;
+      element.style.zIndex = id === draggedId ? '1002' : id === focusedId ? '1001' : `${Math.round(1000 - (depth + 1) * 500)}`;
+    }
+    if (this.pointCloud) this.pointCloud.material.size = Math.min(30, diameter);
+    this.updateZoomLabels(portraits);
+  }
+
+  private limitPortraitOverlap(portraits: ProjectedPortrait[], diameter: number, draggedId?: string): void {
+    const gap = diameter * .08;
+    const maxSpacing = diameter * portraitEmphasis + gap;
+    const neighbours = portraits.filter(({ id }) => id !== draggedId).sort((left, right) => left.x - right.x);
+    for (const [index, first] of neighbours.entries()) {
+      for (let secondIndex = index + 1; secondIndex < neighbours.length; secondIndex += 1) {
+        const second = neighbours[secondIndex]!;
+        const dx = second.x - first.x;
+        if (dx >= maxSpacing) break;
+        const radii = (first.diameter + second.diameter) / 2;
+        const dy = second.y - first.y;
+        if (Math.abs(dy) >= radii + gap) continue;
+        const scale = MathUtils.clamp((Math.hypot(dx, dy) - gap) / radii, .55, 1);
+        first.spacingScale = Math.min(first.spacingScale, scale);
+        second.spacingScale = Math.min(second.spacingScale, scale);
+      }
     }
   }
 
@@ -559,21 +599,17 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (progress === 1) this.cameraTransition = undefined;
   }
 
-  private updateZoomLabels(): void {
+  private updateZoomLabels(portraits: ProjectedPortrait[]): void {
     if (!this.controls || !this.renderer) { this.clearZoomLabels(); return; }
-    const width = this.host.nativeElement.clientWidth; const height = this.host.nativeElement.clientHeight;
-    const compact = height < 420;
+    const compact = this.host.nativeElement.clientHeight < 420;
     const focusedId = this.focusedNode()?.id;
     const zoomedIn = this.camera.position.distanceTo(this.controls.target) <= this.defaultDistance * (compact ? .44 : .62);
     const showLabels = this.labelMode === 'always' || zoomedIn;
     if (!showLabels && !focusedId) { this.clearZoomLabels(); return; }
-    const projectedNodes = [...this.nodePositions].map(([id, position]) => ({ id, position: position.clone().project(this.camera), distance: position.distanceTo(this.camera.position) }))
-      .filter(({ id, position }) => (showLabels || id === focusedId) && position.z >= -1 && position.z <= 1 && Math.abs(position.x) <= 1.05 && Math.abs(position.y) <= 1.05)
-      .sort((left, right) => left.distance - right.distance);
-    const projected = this.labelMode === 'always' ? projectedNodes : projectedNodes.slice(0, 60);
+    const candidates = portraits.filter(({ id }) => showLabels || id === focusedId).sort((left, right) => left.depth - right.depth);
+    const projected = this.labelMode === 'always' ? candidates : candidates.slice(0, 60);
     const visible = new Set(projected.map(({ id }) => id));
-    const size = this.fittedPortraitSize();
-    for (const { id, position } of projected) {
+    for (const { id, x, y, diameter } of projected) {
       let element = this.zoomLabelElements.get(id);
       if (!element) {
         const node = this.graph?.nodes.find((item) => item.id === id); element = document.createElement('span'); element.textContent = node?.label ?? id;
@@ -584,8 +620,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         });
         this.zoomLabels.nativeElement.append(element); element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); this.zoomLabelElements.set(id, element);
       }
-      const x = (position.x + 1) * .5 * width; const y = (1 - position.y) * .5 * height;
-      const labelOffset = (id === this.selectedNodeId || id === focusedId ? size * portraitEmphasis : size) / 2 + 6;
+      const labelOffset = diameter / 2 + 6;
       element.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,${labelOffset}px)`;
     }
     for (const [id, element] of this.zoomLabelElements) if (!visible.has(id)) { element.remove(); this.zoomLabelElements.delete(id); }
