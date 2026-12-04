@@ -64,9 +64,13 @@ export function validateGraph(value: unknown): ValidationResult<InvestigationGra
         const sectionPath = `${path}.informationSections[${sectionIndex}]`;
         if (!isRecord(section)) { issues.push({ path: sectionPath, message: 'Objet section requis' }); return; }
         for (const key of ['id', 'title']) requiredString(section, key, sectionPath, issues);
-        if (section['detailUrl'] !== undefined) requiredString(section, 'detailUrl', sectionPath, issues);
-        if (!Array.isArray(section['items']) || section['items'].length === 0) issues.push({ path: `${sectionPath}.items`, message: 'Au moins une information est requise' });
-        else section['items'].forEach((item, itemIndex) => {
+        const detailUrl = section['detailUrl'] === undefined
+          ? undefined
+          : requiredString(section, 'detailUrl', sectionPath, issues);
+        const items = section['items'];
+        if (!Array.isArray(items)) issues.push({ path: `${sectionPath}.items`, message: 'Tableau requis' });
+        else if (!items.length && !detailUrl) issues.push({ path: `${sectionPath}.items`, message: 'Au moins une information est requise' });
+        else items.forEach((item, itemIndex) => {
           const itemPath = `${sectionPath}.items[${itemIndex}]`;
           if (!isRecord(item)) { issues.push({ path: itemPath, message: 'Objet information requis' }); return; }
           for (const key of ['label', 'value']) requiredString(item, key, itemPath, issues);

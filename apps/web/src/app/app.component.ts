@@ -119,7 +119,7 @@ type ViewMode = typeof viewOptions[number]['id'];
                   <section class="portrait-information" *ngFor="let section of node.informationSections">
                     <h4>{{ section.title }}</h4>
                     <a *ngIf="section.detailUrl" class="portrait-information-link" [href]="section.detailUrl" target="_blank" rel="noreferrer">Lire le dossier détaillé</a>
-                    <dl class="information-list">
+                    <dl *ngIf="section.items.length" class="information-list">
                       <div *ngFor="let item of section.items"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
                     </dl>
                   </section>

@@ -42,6 +42,11 @@ describe('validateGraph', () => {
     graph.nodes[0]!.informationSections = [{ id: 'identite', title: 'Identité', items: [{ label: 'Nom', value: 'Exemple' }] }];
     expect(validateGraph(graph)).toMatchObject({ success: true, issues: [] });
   });
+  it('accepte une rubrique qui renvoie à un dossier détaillé', () => {
+    const graph = structuredClone(validGraph);
+    graph.nodes[0]!.informationSections = [{ id: 'parcours', title: 'Parcours', detailUrl: 'dossiers/exemple.html', items: [] }];
+    expect(validateGraph(graph)).toMatchObject({ success: true, issues: [] });
+  });
   it('refuse une rubrique d’informations vide', () => {
     const graph = structuredClone(validGraph);
     graph.nodes[0]!.informationSections = [{ id: 'identite', title: 'Identité', items: [] }];
