@@ -494,6 +494,22 @@
           "url": "https://fr.wikipedia.org/wiki/Brenton_Tarrant"
         }
       ]
+    },
+    {
+      "id": "person-alice-cordier",
+      "label": "Alice Cordier",
+      "category": "person"
+    },
+    {
+      "id": "person-baptiste-marchais",
+      "label": "Baptiste Marchais",
+      "category": "person"
+    },
+    {
+      "id": "organization-nemesis",
+      "label": "Némésis",
+      "category": "organization",
+      "aliases": ["Nemesis", "Collectif Némésis", "Collectif Nemesis"]
     }
   ],
   "edges": [
@@ -795,6 +811,38 @@
         }
       ],
       "color": "#f02f7d"
+    },
+    {
+      "id": "rel-alice-cordier-nemesis",
+      "source": "person-alice-cordier",
+      "target": "organization-nemesis",
+      "type": "documentary",
+      "label": "Lien à renseigner",
+      "description": "Le sujet et les sources de ce lien sont à préciser."
+    },
+    {
+      "id": "rel-baptiste-marchais-alice-cordier",
+      "source": "person-baptiste-marchais",
+      "target": "person-alice-cordier",
+      "type": "documentary",
+      "label": "Lien à renseigner",
+      "description": "Le sujet et les sources de ce lien sont à préciser."
+    },
+    {
+      "id": "rel-baptiste-marchais-papacito",
+      "source": "person-baptiste-marchais",
+      "target": "person-papacito",
+      "type": "documentary",
+      "label": "Lien à renseigner",
+      "description": "Le sujet et les sources de ce lien sont à préciser."
+    },
+    {
+      "id": "rel-baptiste-marchais-julien-rochedy",
+      "source": "person-baptiste-marchais",
+      "target": "person-julien-rochedy",
+      "type": "documentary",
+      "label": "Lien à renseigner",
+      "description": "Le sujet et les sources de ce lien sont à préciser."
     }
   ]
 }
