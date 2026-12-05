@@ -14,7 +14,7 @@ const categoryLabels: Record<NodeCategory, string> = {
 const boardViewEnabled = false;
 const mindMapOffsetsKey = 'atf.mindMapOffsets';
 const mindMapPortraitSizeKey = 'atf.mindMapPortraitSize';
-const mindMapPortraitSizeRange = { min: 70, max: 150, step: 5, defaultValue: 100 };
+const mindMapPortraitSizeRange = { min: 70, max: 250, step: 5, defaultValue: 100 };
 const viewOptions = [
   { id: 'mind', label: 'Carte mentale', description: 'Réseau de points en trois dimensions.' },
   { id: 'board', label: 'Tableau 3D', description: 'Fiches épinglées sur le tableau.' },
@@ -186,8 +186,12 @@ function normalizePortraitSize(value: number): number {
         </header>
         <div class="settings-layout">
           <nav class="settings-menu" aria-label="Rubriques des paramètres">
-            <button type="button" (click)="settingsSection = 'display'" [class.active]="settingsSection === 'display'"><span>◉</span><strong>Affichage</strong><small>Carte et libellés</small></button>
-            <button type="button" (click)="settingsSection = 'navigation'" [class.active]="settingsSection === 'navigation'"><span>◇</span><strong>Navigation</strong><small>Vue au démarrage</small></button>
+            <button type="button" (click)="settingsSection = 'display'" [class.active]="settingsSection === 'display'"
+              [attr.aria-current]="settingsSection === 'display' ? 'true' : null"><span aria-hidden="true">◉</span><strong>Affichage</strong><small>Carte et libellés</small></button>
+            <button type="button" (click)="settingsSection = 'bubbles'" [class.active]="settingsSection === 'bubbles'"
+              [attr.aria-current]="settingsSection === 'bubbles' ? 'true' : null"><span aria-hidden="true">○</span><strong>Bulles</strong><small>Taille des portraits</small></button>
+            <button type="button" (click)="settingsSection = 'navigation'" [class.active]="settingsSection === 'navigation'"
+              [attr.aria-current]="settingsSection === 'navigation' ? 'true' : null"><span aria-hidden="true">◇</span><strong>Navigation</strong><small>Vue au démarrage</small></button>
             <button type="button" class="reset-settings" (click)="resetSettings()"><span>↺</span><strong>Réinitialiser</strong><small>Valeurs par défaut</small></button>
           </nav>
           <div class="settings-content">
@@ -205,16 +209,6 @@ function normalizePortraitSize(value: number): number {
               </div>
             </section>
             <section *ngIf="settingsSection === 'display'">
-              <div class="setting-range-heading">
-                <h3><label for="mind-map-portrait-size">Taille des bulles</label></h3>
-                <output for="mind-map-portrait-size" aria-hidden="true">{{ mindMapPortraitSize }} %</output>
-              </div>
-              <input #portraitSize class="setting-range" id="mind-map-portrait-size" type="range"
-                min="${mindMapPortraitSizeRange.min}" max="${mindMapPortraitSizeRange.max}" step="${mindMapPortraitSizeRange.step}"
-                [value]="mindMapPortraitSize.toString()" [attr.aria-valuetext]="mindMapPortraitSize + ' % de la taille standard'"
-                (input)="setMindMapPortraitSize(portraitSize.valueAsNumber)">
-            </section>
-            <section *ngIf="settingsSection === 'display'">
               <h3>Positions des bulles</h3>
               <p>Maintenez une bulle appuyée, puis faites-la glisser.</p>
               <div class="setting-options" role="radiogroup" aria-label="Positions des bulles au démarrage">
@@ -226,6 +220,16 @@ function normalizePortraitSize(value: number): number {
                 </button>
               </div>
               <p class="storage-message" *ngIf="mindMapStorageError" role="status">Le navigateur n’a pas pu enregistrer ce réglage.</p>
+            </section>
+            <section *ngIf="settingsSection === 'bubbles'">
+              <div class="setting-range-heading">
+                <h3><label for="mind-map-portrait-size">Taille des bulles</label></h3>
+                <output for="mind-map-portrait-size" aria-hidden="true">{{ mindMapPortraitSize }} %</output>
+              </div>
+              <input #portraitSize class="setting-range" id="mind-map-portrait-size" type="range"
+                min="${mindMapPortraitSizeRange.min}" max="${mindMapPortraitSizeRange.max}" step="${mindMapPortraitSizeRange.step}"
+                [value]="mindMapPortraitSize.toString()" [attr.aria-valuetext]="mindMapPortraitSize + ' % de la taille standard'"
+                (input)="setMindMapPortraitSize(portraitSize.valueAsNumber)">
             </section>
             <section *ngIf="settingsSection === 'navigation'">
               <span class="settings-section-number">02 / NAVIGATION</span>
@@ -281,7 +285,7 @@ export class AppComponent implements OnInit {
   filters: BoardFilters = {};
   viewMode: ViewMode = 'mind';
   settingsOpen = false;
-  settingsSection: 'display' | 'navigation' = 'display';
+  settingsSection: 'display' | 'bubbles' | 'navigation' = 'display';
   mindMapLabelMode: 'nearby' | 'always' = 'nearby';
   mindMapPortraitSize = mindMapPortraitSizeRange.defaultValue;
   mindMapFocusRequest?: { id: string };
