@@ -13,12 +13,21 @@ const categoryLabels: Record<NodeCategory, string> = {
 
 const boardViewEnabled = false;
 const mindMapOffsetsKey = 'atf.mindMapOffsets';
+const mindMapPortraitSizeKey = 'atf.mindMapPortraitSize';
+const mindMapPortraitSizeRange = { min: 70, max: 150, step: 5, defaultValue: 100 };
 const viewOptions = [
   { id: 'mind', label: 'Carte mentale', description: 'Réseau de points en trois dimensions.' },
   { id: 'board', label: 'Tableau 3D', description: 'Fiches épinglées sur le tableau.' },
   { id: 'document', label: 'Fiches', description: 'Portraits par ordre alphabétique.' },
 ] as const;
 type ViewMode = typeof viewOptions[number]['id'];
+
+function normalizePortraitSize(value: number): number {
+  const { min, max, step, defaultValue } = mindMapPortraitSizeRange;
+  if (!Number.isFinite(value)) return defaultValue;
+  const rounded = min + Math.round((value - min) / step) * step;
+  return Math.min(max, Math.max(min, rounded));
+}
 
 @Component({
   selector: 'atf-main',
@@ -66,7 +75,7 @@ type ViewMode = typeof viewOptions[number]['id'];
           </div>
           <atf-mind-map #mindMap *ngIf="viewMode === 'mind'" [graph]="graph" [filters]="filters"
             [selectedNodeId]="selectedNode?.id" [selectedEdgeId]="selectedEdge?.id" [labelMode]="mindMapLabelMode"
-            [focusRequest]="mindMapFocusRequest"
+            [focusRequest]="mindMapFocusRequest" [portraitScale]="mindMapPortraitSize / 100"
             [positionOffsets]="mindMapOffsets" (nodeMoved)="moveMindMapNode($event)"
             (nodeSelected)="selectNode($event)" (edgeSelected)="selectEdge($event)"></atf-mind-map>
           <atf-board-canvas #board *ngIf="boardViewEnabled && viewMode === 'board'" [filters]="filters" [selectedNodeId]="selectedNode?.id" (graphLoaded)="onGraph($event)" (nodeSelected)="selectNode($event)" (edgeSelected)="selectEdge($event)"></atf-board-canvas>
@@ -196,6 +205,16 @@ type ViewMode = typeof viewOptions[number]['id'];
               </div>
             </section>
             <section *ngIf="settingsSection === 'display'">
+              <div class="setting-range-heading">
+                <h3><label for="mind-map-portrait-size">Taille des bulles</label></h3>
+                <output for="mind-map-portrait-size" aria-hidden="true">{{ mindMapPortraitSize }} %</output>
+              </div>
+              <input #portraitSize class="setting-range" id="mind-map-portrait-size" type="range"
+                min="${mindMapPortraitSizeRange.min}" max="${mindMapPortraitSizeRange.max}" step="${mindMapPortraitSizeRange.step}"
+                [value]="mindMapPortraitSize.toString()" [attr.aria-valuetext]="mindMapPortraitSize + ' % de la taille standard'"
+                (input)="setMindMapPortraitSize(portraitSize.valueAsNumber)">
+            </section>
+            <section *ngIf="settingsSection === 'display'">
               <h3>Positions des bulles</h3>
               <p>Maintenez une bulle appuyée, puis faites-la glisser.</p>
               <div class="setting-options" role="radiogroup" aria-label="Positions des bulles au démarrage">
@@ -264,6 +283,7 @@ export class AppComponent implements OnInit {
   settingsOpen = false;
   settingsSection: 'display' | 'navigation' = 'display';
   mindMapLabelMode: 'nearby' | 'always' = 'nearby';
+  mindMapPortraitSize = mindMapPortraitSizeRange.defaultValue;
   mindMapFocusRequest?: { id: string };
   mindMapOffsets = new Map<string, MindMapOffset>();
   rememberMindMapPositions = false;
@@ -275,6 +295,8 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     try {
       if (localStorage.getItem('atf.mindMapLabelMode') === 'always') this.mindMapLabelMode = 'always';
+      const savedSize = localStorage.getItem(mindMapPortraitSizeKey);
+      if (savedSize?.trim()) this.mindMapPortraitSize = normalizePortraitSize(Number(savedSize));
       const storedView = localStorage.getItem('atf.defaultViewMode');
       const availableView = this.availableViews.find(({ id }) => id === storedView);
       if (availableView) this.defaultViewMode = this.viewMode = availableView.id;
@@ -363,6 +385,10 @@ export class AppComponent implements OnInit {
     this.mindMapLabelMode = mode;
     try { localStorage.setItem('atf.mindMapLabelMode', mode); } catch { /* Le réglage reste actif pour la session. */ }
   }
+  setMindMapPortraitSize(size: number): void {
+    this.mindMapPortraitSize = normalizePortraitSize(size);
+    try { localStorage.setItem(mindMapPortraitSizeKey, String(this.mindMapPortraitSize)); } catch { /* Le réglage reste actif pour la session. */ }
+  }
   moveMindMapNode({ id, offset }: MindMapMove): void {
     this.mindMapOffsets = new Map(this.mindMapOffsets).set(id, offset);
     if (this.rememberMindMapPositions) this.saveMindMapOffsets();
@@ -384,7 +410,12 @@ export class AppComponent implements OnInit {
   }
   resetSettings(): void {
     this.mindMapLabelMode = 'nearby'; this.defaultViewMode = 'mind';
-    try { localStorage.removeItem('atf.mindMapLabelMode'); localStorage.removeItem('atf.defaultViewMode'); } catch { /* Le stockage peut être désactivé. */ }
+    this.mindMapPortraitSize = mindMapPortraitSizeRange.defaultValue;
+    try {
+      localStorage.removeItem('atf.mindMapLabelMode');
+      localStorage.removeItem('atf.defaultViewMode');
+      localStorage.removeItem(mindMapPortraitSizeKey);
+    } catch { /* Le stockage peut être désactivé. */ }
     this.mindMapOffsets = new Map();
     this.setRememberMindMapPositions(false);
   }

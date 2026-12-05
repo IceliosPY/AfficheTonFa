@@ -126,6 +126,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() selectedEdgeId?: string;
   @Input() focusRequest?: { id: string };
   @Input() labelMode: 'nearby' | 'always' = 'nearby';
+  @Input() portraitScale = 1;
   @Input() positionOffsets: ReadonlyMap<string, MindMapOffset> = new Map();
   @Output() readonly nodeSelected = new EventEmitter<GraphNode | null>();
   @Output() readonly edgeSelected = new EventEmitter<GraphEdge | null>();
@@ -188,7 +189,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (focus) this.focusedNode.set(this.graph?.nodes.find((node) => node.id === focus.id) ?? null);
     const resetPositions = changes['positionOffsets'] && !this.positionOffsets.size;
     const fitView = Boolean(changes['graph'] || changes['filters'] || resetPositions);
-    if (this.initialized) this.rebuildGraph(fitView);
+    if (this.initialized && Object.keys(changes).some((key) => key !== 'portraitScale')) this.rebuildGraph(fitView);
     if ((fitView || focus) && this.focusedNode()) this.requestedFrame = 'focus';
   }
 
@@ -306,12 +307,12 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private fittedPortraitSize(): number {
     const distance = this.controls ? this.camera.position.distanceTo(this.controls.target) : this.defaultDistance;
-    return this.overviewPortraitSize() * Math.min(1.16, this.defaultDistance / Math.max(.1, distance));
+    return this.overviewPortraitSize() * this.portraitScale * Math.min(1.16, this.defaultDistance / Math.max(.1, distance));
   }
 
-  private distanceToFit(positions: Vector3[], target: Vector3, direction: Vector3): number {
+  private distanceToFit(positions: Vector3[], target: Vector3, direction: Vector3, portraitScale = this.portraitScale): number {
     const { clientWidth: width, clientHeight: height } = this.host.nativeElement;
-    const radius = this.overviewPortraitSize() / 2;
+    const radius = this.overviewPortraitSize() * portraitScale / 2;
     const right = new Vector3().crossVectors(this.camera.up, direction).normalize();
     const up = new Vector3().crossVectors(direction, right);
     const halfField = Math.tan(this.camera.fov * Math.PI / 360);
@@ -326,10 +327,10 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     return distance;
   }
 
-  private overviewFrame(positions: Vector3[]): { centre: Vector3; distance: number } {
+  private overviewFrame(positions: Vector3[], portraitScale = this.portraitScale): { centre: Vector3; distance: number } {
     const centre = new Box3().setFromPoints(positions).getCenter(new Vector3());
     const minimumDistance = 2.8 / Math.tan(this.camera.fov * Math.PI / 360);
-    const distance = Math.max(minimumDistance, this.distanceToFit(positions, centre, new Vector3(0, 0, 1)));
+    const distance = Math.max(minimumDistance, this.distanceToFit(positions, centre, new Vector3(0, 0, 1), portraitScale));
     return { centre, distance };
   }
 
@@ -352,7 +353,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const origins = new Map([...layout].map(([id, { x, y }]) => [id, new Vector3(x * .02, -y * .02, (this.hash(id) / 0xffffffff - .5) * depth * 2)]));
     if (!origins.size) return new Map();
 
-    const { centre, distance } = this.overviewFrame([...origins.values()]);
+    const { centre, distance } = this.overviewFrame([...origins.values()], 1);
     const camera = this.camera.clone();
     camera.position.set(centre.x, centre.y, centre.z + distance);
     camera.lookAt(centre);

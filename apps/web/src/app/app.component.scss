@@ -239,6 +239,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .settings-panel h3 { margin: 0 0 8px; font: 700 20px Georgia, serif; }
 .settings-panel section > p { margin: 0 0 22px; color: #8e887e; font: 11px/1.5 system-ui, sans-serif; }
 .settings-panel section > .storage-message { margin-top: 12px; }
+.setting-range-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.setting-range-heading output { color: #d8d1c5; font: 600 12px ui-monospace, monospace; white-space: nowrap; }
+.setting-range { width: 100%; min-height: 44px; margin: 0; accent-color: #e16b62; cursor: pointer; }
 .setting-options { display: grid; gap: 8px; }
 .setting-options button {
   min-height: 58px;
