@@ -24,15 +24,10 @@
   gap: 12px;
   margin-bottom: 12px;
 }
-.access-brand span {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  transform: rotate(-4deg);
-  background: #a9342f;
-  color: white;
-  font: bold 24px Georgia, serif;
+.access-brand img {
+  display: block;
+  flex: none;
+  object-fit: contain;
 }
 .access-brand h1 { margin: 0; font: bold clamp(24px, 6vw, 30px) Georgia, serif; }
 .access-card label { font-weight: 600; }
