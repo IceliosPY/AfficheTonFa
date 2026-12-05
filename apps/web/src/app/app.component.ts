@@ -67,13 +67,13 @@ function normalizePortraitSize(value: number): number {
         <div class="notice"><span>CARTE PERSONNELLE</span><p>Les fiches et relations reflètent la ligne éditoriale de cette page.</p></div>
       </aside>
 
-      <main class="workspace" [class.document-workspace]="viewMode === 'document'" [class.with-details]="selectedNode || selectedEdge">
+      <main #workspace class="workspace" [class.document-workspace]="viewMode === 'document'" [class.with-details]="selectedNode || selectedEdge">
         <div class="workspace-view">
           <div class="board-meta">
             <span>{{ graph?.nodes?.length || 0 }} FICHES</span>
             <span>● CARTE PERSONNELLE EN ÉVOLUTION</span>
           </div>
-          <atf-mind-map #mindMap *ngIf="viewMode === 'mind'" [graph]="graph" [filters]="filters"
+          <atf-mind-map #mindMap *ngIf="viewMode === 'mind'" [referenceViewport]="workspace" [graph]="graph" [filters]="filters"
             [selectedNodeId]="selectedNode?.id" [selectedEdgeId]="selectedEdge?.id" [labelMode]="mindMapLabelMode"
             [focusRequest]="mindMapFocusRequest" [portraitScale]="mindMapPortraitSize / 100"
             [positionOffsets]="mindMapOffsets" (nodeMoved)="moveMindMapNode($event)"
@@ -381,7 +381,6 @@ export class AppComponent implements OnInit {
   }
   focus(node: GraphNode): void {
     this.selectNode(node);
-    if (this.viewMode === 'mind') this.frameMindMap(node.id);
     this.board?.focusNode(node.id);
   }
   frameMindMap(id: string): void { this.mindMapFocusRequest = { id }; }

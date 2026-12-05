@@ -19,6 +19,7 @@ const categoryTextColors: Record<NodeCategory, string> = {
 
 const portraitHoldDelay = 150;
 const portraitDragThreshold = 6;
+const overviewFieldOfView = 48;
 const portraitImageSize = 64;
 const minimumOverviewSize = 44;
 const portraitGap = 10;
@@ -120,6 +121,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('canvas', { static: true }) canvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('nodeVisuals', { static: true }) nodeVisuals!: ElementRef<HTMLElement>;
   @ViewChild('zoomLabels', { static: true }) zoomLabels!: ElementRef<HTMLElement>;
+  @Input() referenceViewport?: HTMLElement;
   @Input() graph?: InvestigationGraph;
   @Input() filters: BoardFilters = {};
   @Input() selectedNodeId?: string;
@@ -134,7 +136,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   readonly focusedNode = signal<GraphNode | null>(null);
 
   private readonly scene = new Scene();
-  private readonly camera = new PerspectiveCamera(48, 1, .05, 2000);
+  private readonly camera = new PerspectiveCamera(overviewFieldOfView, 1, .05, 2000);
   private readonly raycaster = new Raycaster();
   private readonly pointer = new Vector2();
   private renderer?: WebGLRenderer;
@@ -152,7 +154,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private readonly activePointers = new Set<number>();
   private mapPress?: MapPress;
   private defaultDistance = 14;
-  private requestedFrame?: 'overview' | 'focus';
+  private requestedFrame?: 'overview' | 'focus' | 'selection';
   private cameraTransition?: { from: Vector3; to: Vector3; targetFrom: Vector3; targetTo: Vector3; startedAt: number };
   private readonly nodeVisualElements = new Map<string, HTMLButtonElement>();
   private readonly zoomLabelElements = new Map<string, HTMLElement>();
@@ -179,18 +181,24 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     surface.addEventListener('pointercancel', this.onPointerCancel, options);
     surface.addEventListener('lostpointercapture', this.onPointerCancel, options);
     surface.addEventListener('keydown', this.onMapKeyDown, options);
-    this.resizeObserver = new ResizeObserver(() => this.resize()); this.resizeObserver.observe(this.host.nativeElement);
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(this.host.nativeElement);
+    if (this.referenceViewport) this.resizeObserver.observe(this.referenceViewport);
     this.resize(); this.initialized = true; this.rebuildGraph(); this.animate();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['graph']) this.layout = undefined;
+    const selection = changes['selectedNodeId'] && this.selectedNodeId;
+    if (selection || (changes['selectedEdgeId'] && this.selectedEdgeId)) this.cancelFraming();
+    if (selection && !this.nodePositions.has(selection)) this.focusedNode.set(null);
     const focus = changes['focusRequest'] && this.focusRequest;
     if (focus) this.focusedNode.set(this.graph?.nodes.find((node) => node.id === focus.id) ?? null);
     const resetPositions = changes['positionOffsets'] && !this.positionOffsets.size;
-    const fitView = Boolean(changes['graph'] || changes['filters'] || resetPositions);
+    const fitView = Boolean(changes['graph'] || resetPositions || (changes['filters'] && !selection));
     if (this.initialized && Object.keys(changes).some((key) => key !== 'portraitScale')) this.rebuildGraph(fitView);
     if ((fitView || focus) && this.focusedNode()) this.requestedFrame = 'focus';
+    else if (selection) this.requestedFrame = 'selection';
   }
 
   ngOnDestroy(): void {
@@ -301,7 +309,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private overviewPortraitSize(): number {
-    const { clientWidth: width, clientHeight: height } = this.host.nativeElement;
+    const { clientWidth: width, clientHeight: height } = this.referenceViewport ?? this.host.nativeElement;
     return Math.round(MathUtils.clamp(Math.min(width / 7, height / 6), minimumOverviewSize, 68));
   }
 
@@ -410,9 +418,36 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private resize(): void {
-    if (!this.renderer) return; const width = this.host.nativeElement.clientWidth; const height = this.host.nativeElement.clientHeight;
-    this.renderer.setSize(width, height, false); this.camera.aspect = Math.max(1, width) / Math.max(1, height); this.camera.updateProjectionMatrix();
+    const { clientWidth: width, clientHeight: height } = this.host.nativeElement;
+    if (!this.renderer || !width || !height) return;
+    const referenceHeight = this.referenceViewport?.clientHeight || height;
+    const halfField = Math.tan(MathUtils.degToRad(overviewFieldOfView / 2));
+    // Crop the field of view as the panel takes space, keeping the same pixel scale.
+    this.camera.fov = MathUtils.radToDeg(2 * Math.atan(halfField * height / referenceHeight));
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height, false);
     this.updateNodeVisuals();
+  }
+
+  private revealSelectedPortrait(): void {
+    const position = this.selectedNodeId && this.nodePositions.get(this.selectedNodeId);
+    const { clientWidth: width, clientHeight: height } = this.host.nativeElement;
+    if (!position || !this.controls || !width || !height) return;
+    this.camera.updateMatrixWorld();
+    const projected = position.clone().project(this.camera);
+    if (projected.z < -1 || projected.z > 1) return;
+    const margin = this.fittedPortraitSize() * portraitEmphasis / 2 + 6;
+    const maxX = Math.max(0, 1 - 2 * margin / width);
+    const maxY = Math.max(0, 1 - 2 * margin / height);
+    const x = MathUtils.clamp(projected.x, -maxX, maxX);
+    const y = MathUtils.clamp(projected.y, -maxY, maxY);
+    if (x === projected.x && y === projected.y) return;
+    const shift = position.clone().sub(projected.set(x, y, projected.z).unproject(this.camera));
+    this.camera.position.add(shift);
+    this.controls.target.add(shift);
+    this.controls.update();
+    this.camera.updateMatrixWorld();
   }
 
   private animate = (): void => {
@@ -423,7 +458,8 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.requestedFrame = undefined;
       this.resize();
       if (frame === 'overview') this.fitCamera([...this.nodePositions.values()]);
-      else this.frameFocusedPortraits();
+      else if (frame === 'focus') this.frameFocusedPortraits();
+      else this.revealSelectedPortrait();
     }
     if (this.cameraTransition) { this.updateCameraTransition(); this.controls?.update(); }
     this.renderer.render(this.scene, this.camera);
