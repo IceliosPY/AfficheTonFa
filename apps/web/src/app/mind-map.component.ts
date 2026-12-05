@@ -25,7 +25,7 @@ const minimumOverviewSize = 44;
 const portraitGap = 10;
 const portraitEmphasis = 1.12;
 const portraitPaddingX = 12;
-const portraitPaddingY = 24;
+const portraitPaddingY = 64; // Keep portraits clear of the zoom controls when framing the map.
 
 export type MindMapOffset = readonly [number, number, number];
 export interface MindMapMove { id: string; offset: MindMapOffset; }
