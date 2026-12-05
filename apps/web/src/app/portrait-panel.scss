@@ -33,6 +33,7 @@
 .portrait-information + .portrait-information,
 .portrait-section ul + .portrait-information { margin-block-start: 14px; }
 .portrait-information h4 { margin: 0 0 10px; color: #413b34; font: 700 12px system-ui, sans-serif; }
+.portrait-information video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #111312; border-radius: 3px; }
 .portrait-information-link { display: inline-flex; align-items: center; min-height: 36px; margin-bottom: 10px; color: #80342f; font: 700 12px/1.4 system-ui, sans-serif; text-underline-offset: 3px; }
 .information-list { display: grid; gap: 12px; margin: 0; }
 .information-list dt { margin-bottom: 4px; color: #6b6257; font: 700 10px/1.4 ui-monospace, monospace; letter-spacing: .05em; text-transform: uppercase; }

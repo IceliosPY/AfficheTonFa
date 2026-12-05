@@ -58,6 +58,11 @@ export class PublishedContent {
     return url;
   }
 
+  videoUrl(path: string): string | undefined {
+    if (!path.endsWith('.mp4') || !Object.hasOwn(this.files, path)) return undefined;
+    return this.assetUrl(path, 'video/mp4');
+  }
+
   private readText(path: string): string {
     return decoder.decode(decodeBytes(this.files[path]!));
   }
@@ -68,11 +73,15 @@ export class PublishedContent {
     const key = decodeURIComponent(url.pathname.slice(this.base.pathname.length));
     const type = imageTypes.get(key.split('.').pop() ?? '');
     if (!type || !Object.hasOwn(this.files, key)) return url.href;
-    const previous = this.urls.get(key);
+    return this.assetUrl(key, type);
+  }
+
+  private assetUrl(path: string, type: string): string {
+    const previous = this.urls.get(path);
     if (previous) return previous;
-    const image = URL.createObjectURL(new Blob([decodeBytes(this.files[key]!)], { type }));
-    this.urls.set(key, image);
-    return image;
+    const url = URL.createObjectURL(new Blob([decodeBytes(this.files[path]!)], { type }));
+    this.urls.set(path, url);
+    return url;
   }
 }
 

@@ -10,6 +10,7 @@ export interface NodeInformationSection {
   title: string;
   items: NodeInformationItem[];
   detailUrl?: string;
+  videoUrl?: string;
 }
 export interface GraphNode {
   id: string; label: string; category: NodeCategory; summary?: string; description?: string;

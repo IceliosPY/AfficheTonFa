@@ -125,6 +125,8 @@ type ViewMode = typeof viewOptions[number]['id'];
                     <dl *ngIf="section.items.length" class="information-list">
                       <div *ngFor="let item of section.items"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
                     </dl>
+                    <video *ngIf="section.videoUrl && content()?.videoUrl(section.videoUrl) as video" [src]="video"
+                      controls playsinline preload="metadata" aria-label="Extrait vidéo"></video>
                   </section>
                 </section>
               </div>

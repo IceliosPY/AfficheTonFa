@@ -67,9 +67,12 @@ export function validateGraph(value: unknown): ValidationResult<InvestigationGra
         const detailUrl = section['detailUrl'] === undefined
           ? undefined
           : requiredString(section, 'detailUrl', sectionPath, issues);
+        const videoUrl = section['videoUrl'] === undefined
+          ? undefined
+          : requiredString(section, 'videoUrl', sectionPath, issues);
         const items = section['items'];
         if (!Array.isArray(items)) issues.push({ path: `${sectionPath}.items`, message: 'Tableau requis' });
-        else if (!items.length && !detailUrl) issues.push({ path: `${sectionPath}.items`, message: 'Au moins une information est requise' });
+        else if (!items.length && !detailUrl && !videoUrl) issues.push({ path: `${sectionPath}.items`, message: 'Au moins une information est requise' });
         else items.forEach((item, itemIndex) => {
           const itemPath = `${sectionPath}.items[${itemIndex}]`;
           if (!isRecord(item)) { issues.push({ path: itemPath, message: 'Objet information requis' }); return; }
