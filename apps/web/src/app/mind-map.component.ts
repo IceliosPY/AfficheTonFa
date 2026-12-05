@@ -17,7 +17,7 @@ const categoryTextColors: Record<NodeCategory, string> = {
   organization: '#f2a39d', person: '#a9dadd', case: '#f1cf91', event: '#c6b6e4', document: '#c4ce9f',
 };
 
-const portraitHoldDelay = 250;
+const portraitHoldDelay = 150;
 const portraitDragThreshold = 6;
 const portraitImageSize = 64;
 const minimumOverviewSize = 44;
@@ -502,16 +502,15 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (press?.pointerId !== event.pointerId) return;
     const dx = event.clientX - press.startX;
     const dy = event.clientY - press.startY;
-    if (press.portrait?.dragging) {
-      this.dragPortrait(press.portrait, dx, dy);
-    } else if (!press.moved) {
+    if (!press.moved) {
       if (Math.hypot(dx, dy) < portraitDragThreshold) {
-        event.stopPropagation();
+        if (!press.portrait?.dragging) event.stopPropagation();
         return;
       }
       press.moved = true;
       window.clearTimeout(press.portrait?.timer);
     }
+    if (press.portrait?.dragging) this.dragPortrait(press.portrait, dx, dy);
   };
 
   private dragPortrait(press: PortraitPress, dx: number, dy: number): void {
@@ -531,7 +530,7 @@ export class MindMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.activePointers.delete(event.pointerId);
     const press = this.mapPress;
     if (press?.pointerId !== event.pointerId) return;
-    const tapped = !press.moved && !press.portrait?.dragging
+    const tapped = !press.moved
       && Math.hypot(event.clientX - press.startX, event.clientY - press.startY) < portraitDragThreshold;
     this.finishMapPress(true);
     if (!tapped) return;
