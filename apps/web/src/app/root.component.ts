@@ -17,7 +17,10 @@ import { SiteAccess } from './site-access';
     } @else {
       <main class="access-screen">
         <form class="access-card" (submit)="unlock($event, password)">
-          <div class="access-brand"><span aria-hidden="true">A</span><h1>AfficheTonFa</h1></div>
+          <div class="access-brand">
+            <img src="assets/logo-affiche-ton-fa.png" width="52" height="44" alt="">
+            <h1>AfficheTonFa</h1>
+          </div>
           <label for="access-password">Mot de passe</label>
           <input #password id="access-password" type="password" autocomplete="current-password" required autofocus>
           <button type="submit" [disabled]="pending()">{{ pending() ? 'Déverrouillage…' : 'Déverrouiller' }}</button>

@@ -65,17 +65,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 
 .brand { display: flex; align-items: center; gap: 13px; }
 .mark {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  background: #a92e29;
-  color: #fff;
-  font: 700 17px Georgia, serif;
-  transform: rotate(-3deg);
-  box-shadow: 2px 2px 0 #51201d;
+  display: block;
+  flex: none;
+  object-fit: contain;
 }
-.mark.large { width: 43px; height: 43px; font-size: 27px; }
 .brand h1 { font: 700 22px/18px Georgia, serif; letter-spacing: .025em; margin: 0; color: #f0eadf; }
 .brand h1 span, .brand-small > span > span { color: #bd3b34; }
 .manifesto { color: #8e887e; font: italic 12px/1.5 Georgia, serif; margin: 18px 0 22px; }

@@ -36,7 +36,10 @@ function normalizePortraitSize(value: number): number {
   template: `
     <div class="app-shell">
       <header class="topbar">
-        <div class="brand-small"><span class="mark">A</span><span>AFFICHE<span>TONFA</span></span></div>
+        <div class="brand-small">
+          <img class="mark" src="assets/logo-affiche-ton-fa.png" width="34" height="30" alt="AfficheTonFa">
+          <span aria-hidden="true">AFFICHE<span>TONFA</span></span>
+        </div>
         <div class="context"><span class="eyebrow">DOSSIER ACTIF</span><strong>{{ graph?.title || 'Chargement…' }}</strong></div>
         <div class="top-actions">
           <div class="view-switch" aria-label="Choisir la présentation">
@@ -47,7 +50,10 @@ function normalizePortraitSize(value: number): number {
       </header>
 
       <aside class="left-panel">
-        <div class="brand"><span class="mark large">A</span><h1>AFFICHE<br><span>TONFA</span></h1></div>
+        <div class="brand">
+          <img class="mark" src="assets/logo-affiche-ton-fa.png" width="70" height="56" alt="">
+          <h1>AFFICHE<br><span>TONFA</span></h1>
+        </div>
         <p class="manifesto">Cartographie documentaire<br>des réseaux et des faits.</p>
         <label class="search">
           <span>RECHERCHER</span>
