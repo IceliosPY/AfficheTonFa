@@ -71,6 +71,7 @@
   cursor: pointer;
 }
 .portrait-back:hover { text-decoration: underline; }
+.portrait-map-focus { margin-inline-start: 0; padding-inline: 4px; text-align: left; }
 
 @media (max-width: 700px) {
   .document-workspace .portrait-overview { grid-template-columns: minmax(0, 1fr); }

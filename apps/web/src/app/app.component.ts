@@ -66,6 +66,7 @@ type ViewMode = typeof viewOptions[number]['id'];
           </div>
           <atf-mind-map #mindMap *ngIf="viewMode === 'mind'" [graph]="graph" [filters]="filters"
             [selectedNodeId]="selectedNode?.id" [selectedEdgeId]="selectedEdge?.id" [labelMode]="mindMapLabelMode"
+            [focusRequest]="mindMapFocusRequest"
             [positionOffsets]="mindMapOffsets" (nodeMoved)="moveMindMapNode($event)"
             (nodeSelected)="selectNode($event)" (edgeSelected)="selectEdge($event)"></atf-mind-map>
           <atf-board-canvas #board *ngIf="boardViewEnabled && viewMode === 'board'" [filters]="filters" [selectedNodeId]="selectedNode?.id" (graphLoaded)="onGraph($event)" (nodeSelected)="selectNode($event)" (edgeSelected)="selectEdge($event)"></atf-board-canvas>
@@ -81,7 +82,6 @@ type ViewMode = typeof viewOptions[number]['id'];
             </button>
             <p class="document-empty" *ngIf="graph && filteredNodes.length === 0">Aucune fiche ne correspond à la recherche.</p>
           </section>
-          <div class="controls-hint" *ngIf="viewMode === 'mind' && !selectedNode && !selectedEdge">maintenir une bulle pour la déplacer · cliquer pour ouvrir sa fiche</div>
           <div class="controls-hint" *ngIf="boardViewEnabled && viewMode === 'board'"><kbd>⇧</kbd> + glisser une fiche · molette pour zoomer · flèches au clavier</div>
         </div>
 
@@ -106,6 +106,8 @@ type ViewMode = typeof viewOptions[number]['id'];
               <div class="portrait-overview">
                 <section class="portrait-section" *ngIf="relatedEdges(node.id) as relations" aria-labelledby="portrait-relations">
                   <h3 id="portrait-relations">Relations directes</h3>
+                  <button *ngIf="viewMode === 'mind' && relations.length" class="portrait-back portrait-map-focus"
+                    type="button" (click)="frameMindMap(node.id)">Cadrer les relations</button>
                   <p *ngIf="!relations.length">Aucune relation directe.</p>
                   <button class="portrait-link" *ngFor="let edge of relations" type="button" (click)="openPortraitRelation(edge, node)">
                     <span><strong>{{ relatedNodeLabel(edge, node.id) }}</strong><small>{{ edge.label }}</small></span><b aria-hidden="true">→</b>
@@ -260,6 +262,7 @@ export class AppComponent implements OnInit {
   settingsOpen = false;
   settingsSection: 'display' | 'navigation' = 'display';
   mindMapLabelMode: 'nearby' | 'always' = 'nearby';
+  mindMapFocusRequest?: { id: string };
   mindMapOffsets = new Map<string, MindMapOffset>();
   rememberMindMapPositions = false;
   mindMapStorageError = false;
@@ -312,12 +315,14 @@ export class AppComponent implements OnInit {
     if (documentCard) this.documentReturnFocus = documentCard;
     this.selectedNode = node;
     this.selectedEdge = null;
+    this.mindMapFocusRequest = undefined;
     this.relationFromNode = null;
     this.detailContent?.nativeElement.scrollTo(0, 0);
   }
   selectEdge(edge: GraphEdge | null): void {
     this.selectedEdge = edge;
     this.selectedNode = null;
+    this.mindMapFocusRequest = undefined;
     this.relationFromNode = null;
     this.detailContent?.nativeElement.scrollTo(0, 0);
   }
@@ -346,7 +351,12 @@ export class AppComponent implements OnInit {
       card.focus({ preventScroll: true });
     }
   }
-  focus(node: GraphNode): void { this.selectNode(node); this.board?.focusNode(node.id); }
+  focus(node: GraphNode): void {
+    this.selectNode(node);
+    if (this.viewMode === 'mind') this.frameMindMap(node.id);
+    this.board?.focusNode(node.id);
+  }
+  frameMindMap(id: string): void { this.mindMapFocusRequest = { id }; }
   setMindMapLabelMode(mode: 'nearby' | 'always'): void {
     this.mindMapLabelMode = mode;
     try { localStorage.setItem('atf.mindMapLabelMode', mode); } catch { /* Le réglage reste actif pour la session. */ }
